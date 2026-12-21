@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Homeroom</title>
+    <script>
+      (function () {
+        var host = window.location.hostname;
+        var path = window.location.pathname;
+        var target = '/';
+        if (host.endsWith('.github.io')) {
+          var first = path.split('/').filter(Boolean)[0];
+          target = first ? '/' + first + '/' : '/';
+        }
+        window.location.replace(target + window.location.search + window.location.hash);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
