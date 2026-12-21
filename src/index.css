@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #F8F9FA;
+  --color-surface: #FFFFFF;
+  --color-ink: #111827;
+  --color-ink-secondary: #4B5563;
+  --color-ink-muted: #6B7280;
+  --color-rule: #E5E7EB;
+  --color-accent: #0F4C5C;
+  --color-accent-hover: #0B3A47;
+  --color-accent-soft: #EBF3F5;
+  --color-complete: #15803D;
+  --color-complete-soft: #ECFDF5;
+  --color-review: #B45309;
+  --color-review-soft: #FFFBEB;
+  --color-missing: #B91C1C;
+  --color-missing-soft: #FEF2F2;
+}
+
+@layer base {
+  html, body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #0F4C5C;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

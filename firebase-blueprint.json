@@ -1,0 +1,729 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account profile storing verified email and preferred workspace role.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "Verified lowercase email address."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name shown inside classrooms."
+        },
+        "preferredRole": {
+          "type": "string",
+          "enum": ["teacher", "student", "parent"],
+          "description": "Default UI role view preference."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "email", "displayName", "preferredRole", "createdAt", "updatedAt"]
+    },
+    "ClassRoom": {
+      "title": "Class Room",
+      "description": "A class taught by a teacher in a specific academic year and term.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "teacherEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "sharedTeacherEmails": {
+          "type": "array",
+          "description": "Bounded list (max 5) of colleague teacher emails with read-only cross-class visibility."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "subject": {
+          "type": "string",
+          "enum": [
+            "Mathematics",
+            "Science",
+            "English & Literature",
+            "History",
+            "Languages",
+            "Computer Science",
+            "Arts",
+            "General"
+          ]
+        },
+        "academicYear": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$",
+          "maxLength": 9
+        },
+        "term": {
+          "type": "string",
+          "enum": ["Fall", "Spring", "Full Year", "Summer"]
+        },
+        "section": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "room": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "joinCode": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{6}$",
+          "maxLength": 6
+        },
+        "bannerKey": {
+          "type": "string",
+          "enum": ["math", "science", "literature", "history", "languages", "cs", "arts", "general"]
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "assignmentCount": {
+          "type": "number"
+        },
+        "studentCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "teacherUid",
+        "teacherName",
+        "teacherEmail",
+        "sharedTeacherEmails",
+        "name",
+        "subject",
+        "academicYear",
+        "term",
+        "section",
+        "room",
+        "joinCode",
+        "bannerKey",
+        "archived",
+        "assignmentCount",
+        "studentCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClassCode": {
+      "title": "Class Join Code",
+      "description": "Direct-lookup join code document (get only, no list) allowing students to join a class by code.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{6}$",
+          "maxLength": 6
+        },
+        "classId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "className": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "academicYear": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$",
+          "maxLength": 9
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "term": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "section": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bannerKey": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "teacherUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "classId",
+        "className",
+        "academicYear",
+        "subject",
+        "term",
+        "section",
+        "bannerKey",
+        "teacherUid",
+        "teacherName",
+        "active",
+        "createdAt"
+      ]
+    },
+    "ClassMember": {
+      "title": "Class Member Gate",
+      "description": "Master Gate membership record authorizing students, parents, and co-teachers for class subcollections.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "parent", "co_teacher"]
+        },
+        "linkedStudentEmails": {
+          "type": "array",
+          "description": "Bounded list (max 5) of student emails a parent is allowed to view."
+        },
+        "addedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "classId", "email", "role", "linkedStudentEmails", "addedByUid", "createdAt"]
+    },
+    "Enrollment": {
+      "title": "Student Enrollment",
+      "description": "Cross-class student enrollment and cached progress summary for multi-year and parent views.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sharedTeacherEmails": {
+          "type": "array",
+          "description": "Bounded list (max 5) of colleague teacher emails."
+        },
+        "className": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "academicYear": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$",
+          "maxLength": 9
+        },
+        "term": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "section": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bannerKey": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "joinCode": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{6}$",
+          "maxLength": 6
+        },
+        "studentEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "studentUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "parentEmails": {
+          "type": "array",
+          "description": "Bounded list (max 5) of parent/guardian emails linked to this student."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["invited", "active"]
+        },
+        "joinMethod": {
+          "type": "string",
+          "enum": ["invite", "code"]
+        },
+        "joinCodeUsed": {
+          "type": "string",
+          "maxLength": 6
+        },
+        "completedCount": {
+          "type": "number"
+        },
+        "totalAssignments": {
+          "type": "number"
+        },
+        "readingCompletedCount": {
+          "type": "number"
+        },
+        "averageScore": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "classId",
+        "teacherUid",
+        "teacherName",
+        "sharedTeacherEmails",
+        "className",
+        "subject",
+        "academicYear",
+        "term",
+        "section",
+        "bannerKey",
+        "joinCode",
+        "studentEmail",
+        "studentName",
+        "studentUid",
+        "parentEmails",
+        "status",
+        "joinMethod",
+        "joinCodeUsed",
+        "completedCount",
+        "totalAssignments",
+        "readingCompletedCount",
+        "averageScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Assignment": {
+      "title": "Homework Assignment",
+      "description": "Homework or textbook reading assignment with optional auto-graded questions and instant feedback.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "academicYear": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$",
+          "maxLength": 9
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "instructions": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "assignmentType": {
+          "type": "string",
+          "enum": ["homework", "reading", "mixed"]
+        },
+        "pointsPossible": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"]
+        },
+        "allowPhotoSubmission": {
+          "type": "boolean"
+        },
+        "revealCorrectAnswers": {
+          "type": "boolean"
+        },
+        "hasReading": {
+          "type": "boolean"
+        },
+        "readingBookTitle": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "readingChapter": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "readingPages": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "readingDurationMin": {
+          "type": "number"
+        },
+        "readingSummary": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "readingExternalUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "questions": {
+          "type": "array",
+          "description": "Bounded list (max 12) of assignment question objects with correct answer options and feedback."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "classId",
+        "teacherUid",
+        "academicYear",
+        "title",
+        "instructions",
+        "dueDate",
+        "assignmentType",
+        "pointsPossible",
+        "status",
+        "allowPhotoSubmission",
+        "revealCorrectAnswers",
+        "hasReading",
+        "readingBookTitle",
+        "readingChapter",
+        "readingPages",
+        "readingDurationMin",
+        "readingSummary",
+        "readingExternalUrl",
+        "questions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Submission": {
+      "title": "Student Submission",
+      "description": "Compact student homework submission storing typed answers, instant feedback results, scores, and photo references.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assignmentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "academicYear": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$",
+          "maxLength": 9
+        },
+        "studentEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "studentUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "submitted", "graded"]
+        },
+        "readingCompleted": {
+          "type": "boolean"
+        },
+        "answers": {
+          "type": "array",
+          "description": "Bounded list (max 12) of student answer entries."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "photoIds": {
+          "type": "array",
+          "description": "Bounded list (max 5) of document IDs in submissionPhotos."
+        },
+        "scoreEarned": {
+          "type": "number"
+        },
+        "pointsPossible": {
+          "type": "number"
+        },
+        "percentScore": {
+          "type": "number"
+        },
+        "teacherFeedback": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "classId",
+        "assignmentId",
+        "teacherUid",
+        "academicYear",
+        "studentEmail",
+        "studentName",
+        "studentUid",
+        "status",
+        "readingCompleted",
+        "answers",
+        "notes",
+        "photoIds",
+        "scoreEarned",
+        "pointsPossible",
+        "percentScore",
+        "teacherFeedback",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubmissionPhoto": {
+      "title": "Submission Photo",
+      "description": "Compressed student homework photo stored separately from compact submission documents.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assignmentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "submissionId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "studentUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "image/webp"]
+        },
+        "sizeBytes": {
+          "type": "number"
+        },
+        "dataUrl": {
+          "type": "string",
+          "maxLength": 280000
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "classId",
+        "assignmentId",
+        "submissionId",
+        "studentEmail",
+        "studentUid",
+        "fileName",
+        "mimeType",
+        "sizeBytes",
+        "dataUrl",
+        "caption",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private user profile readable and writable only by the owning user."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "ClassRoom" },
+      "description": "Teacher-owned classroom metadata."
+    },
+    "/classes/{classId}/members/{memberId}": {
+      "schema": { "$ref": "ClassMember" },
+      "description": "Master Gate membership list controlling student, parent, and co-teacher access to class subcollections."
+    },
+    "/classes/{classId}/assignments/{assignmentId}": {
+      "schema": { "$ref": "Assignment" },
+      "description": "Assignments and textbook reading prompts belonging to a class."
+    },
+    "/classes/{classId}/submissions/{submissionId}": {
+      "schema": { "$ref": "Submission" },
+      "description": "Compact student submissions for assignments in a class."
+    },
+    "/classes/{classId}/submissionPhotos/{photoId}": {
+      "schema": { "$ref": "SubmissionPhoto" },
+      "description": "Compressed photo uploads associated with student submissions."
+    },
+    "/classCodes/{code}": {
+      "schema": { "$ref": "ClassCode" },
+      "description": "Direct get-only join code lookup mapping 6-character codes to classes."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "Enrollment" },
+      "description": "Cross-class, multi-year student enrollment and completion summary records."
+    }
+  }
+}

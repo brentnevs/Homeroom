@@ -1,0 +1,6 @@
+{
+  "name": "Homeroom",
+  "description": "A calm academic workspace for teachers, students, and parents to post homework, read textbook excerpts, submit typed or photographed work with instant feedback, and track completion across classes and years.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

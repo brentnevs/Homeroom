@@ -1,0 +1,774 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Global Primitives & Helpers
+    // ------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedSignedIn() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email.size() > 0
+        && request.auth.token.email.size() <= 254
+        && request.auth.token.email_verified == true;
+    }
+
+    function verifiedEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function emailKey(email) {
+      return email.lower().replace('[^a-z0-9]', '_');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailStr(email) {
+      return email is string
+        && email.size() >= 3
+        && email.size() <= 254
+        && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isBoundedEmailList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 254));
+    }
+
+    function isBoundedStringList(arr, maxLen, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidYear(yr) {
+      return yr is string && yr.size() == 9 && yr.matches('^[0-9]{4}-[0-9]{4}$');
+    }
+
+    function isValidJoinCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    // Master Gate helpers
+    function classDocPath(classId) {
+      return /databases/$(database)/documents/classes/$(classId);
+    }
+
+    function memberDocPath(classId, memId) {
+      return /databases/$(database)/documents/classes/$(classId)/members/$(memId);
+    }
+
+    function isClassTeacher(classId) {
+      return isVerifiedSignedIn()
+        && exists(classDocPath(classId))
+        && get(classDocPath(classId)).data.teacherUid == request.auth.uid;
+    }
+
+    function hasValidMember(classId) {
+      return isVerifiedSignedIn()
+        && exists(memberDocPath(classId, emailKey(verifiedEmail())))
+        && get(memberDocPath(classId, emailKey(verifiedEmail()))).data.email == verifiedEmail();
+    }
+
+    function memberData(classId) {
+      return get(memberDocPath(classId, emailKey(verifiedEmail()))).data;
+    }
+
+    function isClassMember(classId) {
+      return isClassTeacher(classId) || hasValidMember(classId);
+    }
+
+    function isClassCoTeacher(classId) {
+      return hasValidMember(classId) && memberData(classId).role == 'co_teacher';
+    }
+
+    function isClassStudent(classId) {
+      return hasValidMember(classId) && memberData(classId).role == 'student';
+    }
+
+    function isClassParentFor(classId, studentEmail) {
+      return hasValidMember(classId)
+        && memberData(classId).role == 'parent'
+        && studentEmail in memberData(classId).linkedStudentEmails;
+    }
+
+    // ------------------------------------------------------------------
+    // Validation Blueprints (called on BOTH create and update)
+    // ------------------------------------------------------------------
+    function isValidUserProfile(d) {
+      return d.uid is string && isValidId(d.uid) && d.uid == request.auth.uid
+        && isValidEmailStr(d.email) && d.email == verifiedEmail()
+        && d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 120
+        && d.preferredRole in ['teacher', 'student', 'parent']
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidClassRoom(d) {
+      return d.id is string && isValidId(d.id)
+        && d.teacherUid is string && isValidId(d.teacherUid)
+        && d.teacherName is string && d.teacherName.size() >= 1 && d.teacherName.size() <= 120
+        && isValidEmailStr(d.teacherEmail)
+        && isBoundedEmailList(d.sharedTeacherEmails, 5)
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 120
+        && d.subject in ['Mathematics', 'Science', 'English & Literature', 'History', 'Languages', 'Computer Science', 'Arts', 'General']
+        && isValidYear(d.academicYear)
+        && d.term in ['Fall', 'Spring', 'Full Year', 'Summer']
+        && d.section is string && d.section.size() <= 40
+        && d.room is string && d.room.size() <= 40
+        && isValidJoinCode(d.joinCode)
+        && d.bannerKey in ['math', 'science', 'literature', 'history', 'languages', 'cs', 'arts', 'general']
+        && d.archived is bool
+        && d.assignmentCount is number && d.assignmentCount >= 0 && d.assignmentCount <= 500
+        && d.studentCount is number && d.studentCount >= 0 && d.studentCount <= 500
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidClassCode(d) {
+      return isValidJoinCode(d.code)
+        && d.classId is string && isValidId(d.classId)
+        && d.className is string && d.className.size() >= 1 && d.className.size() <= 120
+        && isValidYear(d.academicYear)
+        && d.subject is string && d.subject.size() >= 1 && d.subject.size() <= 60
+        && d.term is string && d.term.size() >= 1 && d.term.size() <= 20
+        && d.section is string && d.section.size() <= 40
+        && d.bannerKey is string && d.bannerKey.size() <= 20
+        && d.teacherUid is string && isValidId(d.teacherUid)
+        && d.teacherName is string && d.teacherName.size() >= 1 && d.teacherName.size() <= 120
+        && d.active is bool
+        && d.createdAt is timestamp;
+    }
+
+    function isValidClassMember(d) {
+      return d.id is string && isValidId(d.id)
+        && d.classId is string && isValidId(d.classId)
+        && isValidEmailStr(d.email)
+        && d.role in ['student', 'parent', 'co_teacher']
+        && isBoundedEmailList(d.linkedStudentEmails, 5)
+        && d.addedByUid is string && isValidId(d.addedByUid)
+        && d.createdAt is timestamp;
+    }
+
+    function isValidEnrollment(d) {
+      return d.id is string && isValidId(d.id)
+        && d.classId is string && isValidId(d.classId)
+        && d.teacherUid is string && isValidId(d.teacherUid)
+        && d.teacherName is string && d.teacherName.size() >= 1 && d.teacherName.size() <= 120
+        && isBoundedEmailList(d.sharedTeacherEmails, 5)
+        && d.className is string && d.className.size() >= 1 && d.className.size() <= 120
+        && d.subject is string && d.subject.size() >= 1 && d.subject.size() <= 60
+        && isValidYear(d.academicYear)
+        && d.term is string && d.term.size() >= 1 && d.term.size() <= 20
+        && d.section is string && d.section.size() <= 40
+        && d.bannerKey is string && d.bannerKey.size() <= 20
+        && isValidJoinCode(d.joinCode)
+        && isValidEmailStr(d.studentEmail)
+        && d.studentName is string && d.studentName.size() >= 1 && d.studentName.size() <= 120
+        && d.studentUid is string && d.studentUid.size() <= 128
+        && isBoundedEmailList(d.parentEmails, 5)
+        && d.status in ['invited', 'active']
+        && d.joinMethod in ['invite', 'code']
+        && d.joinCodeUsed is string && d.joinCodeUsed.size() <= 6
+        && d.completedCount is number && d.completedCount >= 0 && d.completedCount <= 500
+        && d.totalAssignments is number && d.totalAssignments >= 0 && d.totalAssignments <= 500
+        && d.readingCompletedCount is number && d.readingCompletedCount >= 0 && d.readingCompletedCount <= 500
+        && d.averageScore is number && d.averageScore >= 0 && d.averageScore <= 100
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidAssignment(d) {
+      return d.id is string && isValidId(d.id)
+        && d.classId is string && isValidId(d.classId)
+        && d.teacherUid is string && isValidId(d.teacherUid)
+        && isValidYear(d.academicYear)
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 140
+        && d.instructions is string && d.instructions.size() <= 3000
+        && d.dueDate is string && d.dueDate.size() <= 10
+        && d.assignmentType in ['homework', 'reading', 'mixed']
+        && d.pointsPossible is number && d.pointsPossible >= 0 && d.pointsPossible <= 1000
+        && d.status in ['published', 'draft']
+        && d.allowPhotoSubmission is bool
+        && d.revealCorrectAnswers is bool
+        && d.hasReading is bool
+        && d.readingBookTitle is string && d.readingBookTitle.size() <= 180
+        && d.readingChapter is string && d.readingChapter.size() <= 180
+        && d.readingPages is string && d.readingPages.size() <= 60
+        && d.readingDurationMin is number && d.readingDurationMin >= 0 && d.readingDurationMin <= 300
+        && d.readingSummary is string && d.readingSummary.size() <= 4000
+        && d.readingExternalUrl is string && d.readingExternalUrl.size() <= 500
+        && (d.readingExternalUrl == '' || d.readingExternalUrl.matches('^https://.*'))
+        && d.questions is list && d.questions.size() <= 12
+        && (d.questions.size() == 0 || (d.questions[0] is map && d.questions[0].prompt is string))
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidSubmission(d) {
+      return d.id is string && isValidId(d.id)
+        && d.classId is string && isValidId(d.classId)
+        && d.assignmentId is string && isValidId(d.assignmentId)
+        && d.teacherUid is string && isValidId(d.teacherUid)
+        && isValidYear(d.academicYear)
+        && isValidEmailStr(d.studentEmail)
+        && d.studentName is string && d.studentName.size() >= 1 && d.studentName.size() <= 120
+        && d.studentUid is string && d.studentUid.size() <= 128
+        && d.status in ['in_progress', 'submitted', 'graded']
+        && d.readingCompleted is bool
+        && d.answers is list && d.answers.size() <= 12
+        && (d.answers.size() == 0 || (d.answers[0] is map && d.answers[0].questionId is string))
+        && d.notes is string && d.notes.size() <= 1500
+        && isBoundedStringList(d.photoIds, 5, 128)
+        && d.scoreEarned is number && d.scoreEarned >= 0 && d.scoreEarned <= 1000
+        && d.pointsPossible is number && d.pointsPossible >= 0 && d.pointsPossible <= 1000
+        && d.percentScore is number && d.percentScore >= 0 && d.percentScore <= 100
+        && d.teacherFeedback is string && d.teacherFeedback.size() <= 1500
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidSubmissionPhoto(d) {
+      return d.id is string && isValidId(d.id)
+        && d.classId is string && isValidId(d.classId)
+        && d.assignmentId is string && isValidId(d.assignmentId)
+        && d.submissionId is string && isValidId(d.submissionId)
+        && isValidEmailStr(d.studentEmail)
+        && d.studentUid is string && d.studentUid.size() <= 128
+        && d.fileName is string && d.fileName.size() >= 1 && d.fileName.size() <= 160
+        && d.mimeType in ['image/jpeg', 'image/png', 'image/webp']
+        && d.sizeBytes is number && d.sizeBytes > 0 && d.sizeBytes <= 200000
+        && d.dataUrl is string && d.dataUrl.size() > 10 && d.dataUrl.size() <= 280000
+        && d.dataUrl.matches('^data:image/(jpeg|png|webp);base64,.*')
+        && d.caption is string && d.caption.size() <= 300
+        && d.createdAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // /users/{uid} — Private owner-only user profile (PII isolated)
+    // ------------------------------------------------------------------
+    match /users/{uid} {
+      allow get: if isVerifiedSignedIn() && isValidId(uid) && uid == request.auth.uid;
+      allow list: if false;
+
+      allow create: if isVerifiedSignedIn()
+        && isValidId(uid)
+        && uid == request.auth.uid
+        && incoming().keys().hasAll(['uid', 'email', 'displayName', 'preferredRole', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'email', 'displayName', 'preferredRole', 'createdAt', 'updatedAt'])
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedSignedIn()
+        && isValidId(uid)
+        && uid == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredRole', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // /classCodes/{code} — Get-only join code lookup (no scraping)
+    // ------------------------------------------------------------------
+    match /classCodes/{code} {
+      allow get: if isVerifiedSignedIn() && isValidJoinCode(code);
+      allow list: if false;
+
+      allow create: if isVerifiedSignedIn()
+        && isValidJoinCode(code)
+        && incoming().keys().hasAll(['code', 'classId', 'className', 'academicYear', 'subject', 'term', 'section', 'bannerKey', 'teacherUid', 'teacherName', 'active', 'createdAt'])
+        && incoming().keys().hasOnly(['code', 'classId', 'className', 'academicYear', 'subject', 'term', 'section', 'bannerKey', 'teacherUid', 'teacherName', 'active', 'createdAt'])
+        && isValidClassCode(incoming())
+        && incoming().code == code
+        && incoming().teacherUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && existsAfter(classDocPath(incoming().classId));
+
+      allow update: if isVerifiedSignedIn()
+        && isValidJoinCode(code)
+        && isValidClassCode(incoming())
+        && existing().teacherUid == request.auth.uid
+        && incoming().code == existing().code
+        && incoming().classId == existing().classId
+        && incoming().teacherUid == existing().teacherUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['active', 'className', 'section', 'term']);
+
+      allow delete: if isVerifiedSignedIn()
+        && isValidJoinCode(code)
+        && existing().teacherUid == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------------
+    // /classes/{classId} — Teacher-owned classroom
+    // ------------------------------------------------------------------
+    match /classes/{classId} {
+      allow get: if isVerifiedSignedIn()
+        && isValidId(classId)
+        && (
+          existing().teacherUid == request.auth.uid
+          || verifiedEmail() in existing().sharedTeacherEmails
+          || hasValidMember(classId)
+        );
+
+      allow list: if isVerifiedSignedIn()
+        && (
+          resource.data.teacherUid == request.auth.uid
+          || verifiedEmail() in resource.data.sharedTeacherEmails
+        );
+
+      allow create: if isVerifiedSignedIn()
+        && isValidId(classId)
+        && incoming().keys().hasAll(['id', 'teacherUid', 'teacherName', 'teacherEmail', 'sharedTeacherEmails', 'name', 'subject', 'academicYear', 'term', 'section', 'room', 'joinCode', 'bannerKey', 'archived', 'assignmentCount', 'studentCount', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['id', 'teacherUid', 'teacherName', 'teacherEmail', 'sharedTeacherEmails', 'name', 'subject', 'academicYear', 'term', 'section', 'room', 'joinCode', 'bannerKey', 'archived', 'assignmentCount', 'studentCount', 'createdAt', 'updatedAt'])
+        && isValidClassRoom(incoming())
+        && incoming().id == classId
+        && incoming().teacherUid == request.auth.uid
+        && incoming().teacherEmail == verifiedEmail()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedSignedIn()
+        && isValidId(classId)
+        && isValidClassRoom(incoming())
+        && existing().teacherUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().teacherUid == existing().teacherUid
+        && incoming().teacherEmail == existing().teacherEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'subject', 'academicYear', 'term', 'section', 'room',
+          'bannerKey', 'archived', 'sharedTeacherEmails', 'assignmentCount',
+          'studentCount', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedSignedIn()
+        && isValidId(classId)
+        && existing().teacherUid == request.auth.uid;
+
+      // ----------------------------------------------------------------
+      // /classes/{classId}/members/{memberId} — Master Gate
+      // ----------------------------------------------------------------
+      match /members/{memberId} {
+        allow get: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(memberId)
+          && (
+            isClassTeacher(classId)
+            || existing().email == verifiedEmail()
+            || isClassCoTeacher(classId)
+          );
+
+        allow list: if isVerifiedSignedIn()
+          && (isClassTeacher(classId) || isClassCoTeacher(classId));
+
+        allow create: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(memberId)
+          && incoming().keys().hasAll(['id', 'classId', 'email', 'role', 'linkedStudentEmails', 'addedByUid', 'createdAt'])
+          && incoming().keys().hasOnly(['id', 'classId', 'email', 'role', 'linkedStudentEmails', 'addedByUid', 'createdAt'])
+          && isValidClassMember(incoming())
+          && incoming().id == memberId
+          && incoming().classId == classId
+          && incoming().id == emailKey(incoming().email)
+          && incoming().addedByUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && (
+            // Teacher adding student, parent, or co_teacher
+            isClassTeacher(classId)
+            // Student self-joining via enrollment created in the same batch with valid code
+            || (
+              incoming().role == 'student'
+              && incoming().email == verifiedEmail()
+              && incoming().linkedStudentEmails.size() == 0
+              && existsAfter(/databases/$(database)/documents/enrollments/$(classId + '__' + memberId))
+              && getAfter(/databases/$(database)/documents/enrollments/$(classId + '__' + memberId)).data.joinMethod == 'code'
+              && getAfter(/databases/$(database)/documents/enrollments/$(classId + '__' + memberId)).data.studentUid == request.auth.uid
+            )
+            // Active student linking a parent email to themselves
+            || (
+              incoming().role == 'parent'
+              && isClassStudent(classId)
+              && incoming().linkedStudentEmails.size() == 1
+              && incoming().linkedStudentEmails[0] == verifiedEmail()
+            )
+          );
+
+        allow update: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(memberId)
+          && isValidClassMember(incoming())
+          && incoming().id == existing().id
+          && incoming().classId == existing().classId
+          && incoming().email == existing().email
+          && incoming().createdAt == existing().createdAt
+          && (
+            (isClassTeacher(classId) && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'linkedStudentEmails']))
+            || (
+              isClassStudent(classId)
+              && existing().role == 'parent'
+              && incoming().role == 'parent'
+              && verifiedEmail() in incoming().linkedStudentEmails
+              && incoming().diff(existing()).affectedKeys().hasOnly(['linkedStudentEmails'])
+            )
+          );
+
+        allow delete: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(memberId)
+          && isClassTeacher(classId);
+      }
+
+      // ----------------------------------------------------------------
+      // /classes/{classId}/assignments/{assignmentId}
+      // ----------------------------------------------------------------
+      match /assignments/{assignmentId} {
+        allow get: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(assignmentId)
+          && isClassMember(classId);
+
+        allow list: if isVerifiedSignedIn()
+          && isClassMember(classId);
+
+        allow create: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(assignmentId)
+          && incoming().keys().hasAll([
+            'id', 'classId', 'teacherUid', 'academicYear', 'title', 'instructions',
+            'dueDate', 'assignmentType', 'pointsPossible', 'status',
+            'allowPhotoSubmission', 'revealCorrectAnswers', 'hasReading',
+            'readingBookTitle', 'readingChapter', 'readingPages',
+            'readingDurationMin', 'readingSummary', 'readingExternalUrl',
+            'questions', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'id', 'classId', 'teacherUid', 'academicYear', 'title', 'instructions',
+            'dueDate', 'assignmentType', 'pointsPossible', 'status',
+            'allowPhotoSubmission', 'revealCorrectAnswers', 'hasReading',
+            'readingBookTitle', 'readingChapter', 'readingPages',
+            'readingDurationMin', 'readingSummary', 'readingExternalUrl',
+            'questions', 'createdAt', 'updatedAt'
+          ])
+          && isValidAssignment(incoming())
+          && incoming().id == assignmentId
+          && incoming().classId == classId
+          && incoming().teacherUid == request.auth.uid
+          && isClassTeacher(classId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(assignmentId)
+          && isValidAssignment(incoming())
+          && isClassTeacher(classId)
+          && incoming().id == existing().id
+          && incoming().classId == existing().classId
+          && incoming().teacherUid == existing().teacherUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'instructions', 'dueDate', 'assignmentType', 'pointsPossible',
+            'status', 'allowPhotoSubmission', 'revealCorrectAnswers', 'hasReading',
+            'readingBookTitle', 'readingChapter', 'readingPages',
+            'readingDurationMin', 'readingSummary', 'readingExternalUrl',
+            'questions', 'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(assignmentId)
+          && isClassTeacher(classId);
+      }
+
+      // ----------------------------------------------------------------
+      // /classes/{classId}/submissions/{submissionId}
+      // ----------------------------------------------------------------
+      match /submissions/{submissionId} {
+        allow get: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(submissionId)
+          && (
+            isClassTeacher(classId)
+            || isClassCoTeacher(classId)
+            || existing().studentEmail == verifiedEmail()
+            || isClassParentFor(classId, existing().studentEmail)
+          );
+
+        allow list: if isVerifiedSignedIn()
+          && (
+            isClassTeacher(classId)
+            || isClassCoTeacher(classId)
+            || resource.data.studentEmail == verifiedEmail()
+            || isClassParentFor(classId, resource.data.studentEmail)
+          );
+
+        allow create: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(submissionId)
+          && incoming().keys().hasAll([
+            'id', 'classId', 'assignmentId', 'teacherUid', 'academicYear',
+            'studentEmail', 'studentName', 'studentUid', 'status',
+            'readingCompleted', 'answers', 'notes', 'photoIds',
+            'scoreEarned', 'pointsPossible', 'percentScore', 'teacherFeedback',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'id', 'classId', 'assignmentId', 'teacherUid', 'academicYear',
+            'studentEmail', 'studentName', 'studentUid', 'status',
+            'readingCompleted', 'answers', 'notes', 'photoIds',
+            'scoreEarned', 'pointsPossible', 'percentScore', 'teacherFeedback',
+            'createdAt', 'updatedAt'
+          ])
+          && isValidSubmission(incoming())
+          && incoming().id == submissionId
+          && incoming().classId == classId
+          && exists(/databases/$(database)/documents/classes/$(classId)/assignments/$(incoming().assignmentId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (
+            // Teacher recording or seeding a submission in their own class
+            (isClassTeacher(classId) && incoming().teacherUid == request.auth.uid)
+            // Enrolled student submitting their own work
+            || (
+              isClassStudent(classId)
+              && incoming().studentEmail == verifiedEmail()
+              && incoming().studentUid == request.auth.uid
+              && incoming().status in ['in_progress', 'submitted']
+              && incoming().teacherFeedback == ''
+            )
+          );
+
+        allow update: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(submissionId)
+          && isValidSubmission(incoming())
+          && incoming().id == existing().id
+          && incoming().classId == existing().classId
+          && incoming().assignmentId == existing().assignmentId
+          && incoming().teacherUid == existing().teacherUid
+          && incoming().studentEmail == existing().studentEmail
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Tier 1: Class teacher grading & feedback
+            (
+              isClassTeacher(classId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'scoreEarned', 'percentScore', 'teacherFeedback',
+                'answers', 'updatedAt'
+              ])
+            )
+            // Tier 2: Student updating own ungraded submission
+            || (
+              isClassStudent(classId)
+              && existing().studentEmail == verifiedEmail()
+              && existing().status != 'graded'
+              && incoming().status in ['in_progress', 'submitted']
+              && incoming().studentUid == request.auth.uid
+              && incoming().teacherFeedback == existing().teacherFeedback
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'studentUid', 'studentName', 'readingCompleted',
+                'answers', 'notes', 'photoIds', 'scoreEarned',
+                'percentScore', 'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(submissionId)
+          && isClassTeacher(classId);
+      }
+
+      // ----------------------------------------------------------------
+      // /classes/{classId}/submissionPhotos/{photoId}
+      // ----------------------------------------------------------------
+      match /submissionPhotos/{photoId} {
+        allow get: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(photoId)
+          && (
+            isClassTeacher(classId)
+            || isClassCoTeacher(classId)
+            || existing().studentEmail == verifiedEmail()
+            || isClassParentFor(classId, existing().studentEmail)
+          );
+
+        allow list: if isVerifiedSignedIn()
+          && (
+            isClassTeacher(classId)
+            || isClassCoTeacher(classId)
+            || resource.data.studentEmail == verifiedEmail()
+            || isClassParentFor(classId, resource.data.studentEmail)
+          );
+
+        allow create: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(photoId)
+          && incoming().keys().hasAll([
+            'id', 'classId', 'assignmentId', 'submissionId', 'studentEmail',
+            'studentUid', 'fileName', 'mimeType', 'sizeBytes', 'dataUrl',
+            'caption', 'createdAt'
+          ])
+          && incoming().keys().hasOnly([
+            'id', 'classId', 'assignmentId', 'submissionId', 'studentEmail',
+            'studentUid', 'fileName', 'mimeType', 'sizeBytes', 'dataUrl',
+            'caption', 'createdAt'
+          ])
+          && isValidSubmissionPhoto(incoming())
+          && incoming().id == photoId
+          && incoming().classId == classId
+          && incoming().createdAt == request.time
+          && isClassStudent(classId)
+          && incoming().studentEmail == verifiedEmail()
+          && incoming().studentUid == request.auth.uid;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedSignedIn()
+          && isValidId(classId)
+          && isValidId(photoId)
+          && (
+            isClassTeacher(classId)
+            || (isClassStudent(classId) && existing().studentEmail == verifiedEmail())
+          );
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // /enrollments/{enrollmentId} — Cross-class & multi-year progress
+    // ------------------------------------------------------------------
+    match /enrollments/{enrollmentId} {
+      allow get: if isVerifiedSignedIn()
+        && isValidId(enrollmentId)
+        && (
+          existing().teacherUid == request.auth.uid
+          || existing().studentEmail == verifiedEmail()
+          || verifiedEmail() in existing().parentEmails
+          || verifiedEmail() in existing().sharedTeacherEmails
+        );
+
+      allow list: if isVerifiedSignedIn()
+        && (
+          resource.data.teacherUid == request.auth.uid
+          || resource.data.studentEmail == verifiedEmail()
+          || verifiedEmail() in resource.data.parentEmails
+          || verifiedEmail() in resource.data.sharedTeacherEmails
+        );
+
+      allow create: if isVerifiedSignedIn()
+        && isValidId(enrollmentId)
+        && incoming().keys().hasAll([
+          'id', 'classId', 'teacherUid', 'teacherName', 'sharedTeacherEmails',
+          'className', 'subject', 'academicYear', 'term', 'section', 'bannerKey',
+          'joinCode', 'studentEmail', 'studentName', 'studentUid', 'parentEmails',
+          'status', 'joinMethod', 'joinCodeUsed', 'completedCount',
+          'totalAssignments', 'readingCompletedCount', 'averageScore',
+          'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'id', 'classId', 'teacherUid', 'teacherName', 'sharedTeacherEmails',
+          'className', 'subject', 'academicYear', 'term', 'section', 'bannerKey',
+          'joinCode', 'studentEmail', 'studentName', 'studentUid', 'parentEmails',
+          'status', 'joinMethod', 'joinCodeUsed', 'completedCount',
+          'totalAssignments', 'readingCompletedCount', 'averageScore',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidEnrollment(incoming())
+        && incoming().id == enrollmentId
+        && incoming().id == incoming().classId + '__' + emailKey(incoming().studentEmail)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          // Teacher inviting student by email (or adding sample student)
+          (
+            isClassTeacher(incoming().classId)
+            && incoming().teacherUid == request.auth.uid
+          )
+          // Student joining by valid active class join code
+          || (
+            incoming().joinMethod == 'code'
+            && isValidJoinCode(incoming().joinCodeUsed)
+            && exists(/databases/$(database)/documents/classCodes/$(incoming().joinCodeUsed))
+            && get(/databases/$(database)/documents/classCodes/$(incoming().joinCodeUsed)).data.active == true
+            && get(/databases/$(database)/documents/classCodes/$(incoming().joinCodeUsed)).data.classId == incoming().classId
+            && get(/databases/$(database)/documents/classCodes/$(incoming().joinCodeUsed)).data.teacherUid == incoming().teacherUid
+            && incoming().studentEmail == verifiedEmail()
+            && incoming().studentUid == request.auth.uid
+            && incoming().status == 'active'
+            && incoming().completedCount == 0
+            && incoming().readingCompletedCount == 0
+            && incoming().averageScore == 0
+            && existsAfter(memberDocPath(incoming().classId, emailKey(verifiedEmail())))
+          )
+        );
+
+      allow update: if isVerifiedSignedIn()
+        && isValidId(enrollmentId)
+        && isValidEnrollment(incoming())
+        && incoming().id == existing().id
+        && incoming().classId == existing().classId
+        && incoming().teacherUid == existing().teacherUid
+        && incoming().studentEmail == existing().studentEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Class teacher managing student roster, parents, co-teachers & summary stats
+          (
+            existing().teacherUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'studentName', 'parentEmails', 'sharedTeacherEmails', 'className',
+              'status', 'completedCount', 'totalAssignments',
+              'readingCompletedCount', 'averageScore', 'updatedAt'
+            ])
+          )
+          // Tier 2: Student claiming invite, adding parent email, or syncing own completion cache
+          || (
+            existing().studentEmail == verifiedEmail()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'studentUid', 'studentName', 'status', 'parentEmails',
+              'completedCount', 'readingCompletedCount', 'averageScore',
+              'updatedAt'
+            ])
+            && (incoming().studentUid == '' || incoming().studentUid == request.auth.uid)
+          )
+        );
+
+      allow delete: if isVerifiedSignedIn()
+        && isValidId(enrollmentId)
+        && existing().teacherUid == request.auth.uid;
+    }
+  }
+}
