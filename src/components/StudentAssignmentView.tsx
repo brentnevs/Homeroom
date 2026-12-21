@@ -211,43 +211,43 @@ export function StudentAssignmentView({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4B5563] hover:text-[#111827]"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A554E] hover:text-[#1C241E]"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to {enrollment.className}
       </button>
 
       {/* Header */}
-      <div className="bg-white border border-[#E5E7EB] rounded-lg p-6 space-y-2">
-        <div className="text-xs text-[#6B7280] tabular-nums">
+      <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-2">
+        <div className="text-xs text-[#67726B] tabular-nums">
           {enrollment.className} · Due {formatShortDate(assignment.dueDate)} · {assignment.pointsPossible} pts
           {existingSubmission ? ` · ${existingSubmission.status.replace('_', ' ')}` : ' · Not started'}
         </div>
-        <h1 className="font-display text-2xl font-semibold text-[#111827]">
+        <h1 className="font-display text-2xl font-semibold text-[#1C241E]">
           {assignment.title}
         </h1>
         {assignment.instructions && (
-          <p className="text-sm text-[#4B5563] leading-relaxed pt-1">{assignment.instructions}</p>
+          <p className="text-sm text-[#4A554E] leading-relaxed pt-1">{assignment.instructions}</p>
         )}
         {existingSubmission?.teacherFeedback && (
-          <div className="mt-4 pt-4 border-t border-[#E5E7EB]">
-            <div className="text-xs font-medium text-[#0F4C5C] mb-1">Teacher feedback</div>
-            <p className="text-sm text-[#111827] whitespace-pre-wrap">{existingSubmission.teacherFeedback}</p>
+          <div className="mt-4 pt-4 border-t border-[#E2DDD2]">
+            <div className="text-xs font-medium text-[#1F513F] mb-1">Teacher feedback</div>
+            <p className="text-sm text-[#1C241E] whitespace-pre-wrap">{existingSubmission.teacherFeedback}</p>
           </div>
         )}
       </div>
 
       {/* Textbook reading */}
       {assignment.hasReading && (
-        <section className="bg-white border border-[#E5E7EB] rounded-lg p-6 space-y-4">
+        <section className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <BookOpen className="w-5 h-5 text-[#0F4C5C] shrink-0 mt-0.5" />
+              <BookOpen className="w-5 h-5 text-[#1F513F] shrink-0 mt-0.5" />
               <div>
-                <h2 className="font-display text-base font-semibold text-[#111827]">
+                <h2 className="font-display text-base font-semibold text-[#1C241E]">
                   {assignment.readingBookTitle || 'Assigned textbook reading'}
                 </h2>
-                <div className="text-xs text-[#6B7280] mt-0.5 tabular-nums">
+                <div className="text-xs text-[#67726B] mt-0.5 tabular-nums">
                   {assignment.readingChapter}
                   {assignment.readingPages ? ` · ${assignment.readingPages}` : ''}
                   {assignment.readingDurationMin ? ` · ~${assignment.readingDurationMin} min read` : ''}
@@ -259,7 +259,7 @@ export function StudentAssignmentView({
                 href={assignment.readingExternalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#0F4C5C] hover:underline whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#1F513F] hover:underline whitespace-nowrap shrink-0"
               >
                 Open book <ExternalLink className="w-3.5 h-3.5" />
               </a>
@@ -267,12 +267,12 @@ export function StudentAssignmentView({
           </div>
 
           {assignment.readingSummary && (
-            <div className="p-4 rounded-md bg-[#F8F9FA] text-sm text-[#374151] leading-relaxed whitespace-pre-wrap">
+            <div className="notebook-paper px-5 py-4 rounded-lg border border-[#E2DDD2] text-sm text-[#2C3530] leading-[28px] whitespace-pre-wrap">
               {assignment.readingSummary}
             </div>
           )}
 
-          <label className="inline-flex items-center gap-2.5 text-sm font-medium text-[#111827] cursor-pointer">
+          <label className="inline-flex items-center gap-2.5 text-sm font-medium text-[#1C241E] cursor-pointer">
             <input
               type="checkbox"
               disabled={isLocked}
@@ -287,17 +287,17 @@ export function StudentAssignmentView({
 
       {/* Questions */}
       {assignment.questions.length > 0 && (
-        <section className="bg-white border border-[#E5E7EB] rounded-lg divide-y divide-[#E5E7EB]">
+        <section className="bg-white border border-[#E2DDD2] rounded-xl divide-y divide-[#E2DDD2]">
           {assignment.questions.map((q, idx) => {
             const ans = answers[q.id];
             const attachedPhoto = ans?.photoId ? photoCache[ans.photoId] : undefined;
             return (
               <div key={q.id} className="p-6 space-y-3">
                 <div className="flex items-start justify-between gap-4">
-                  <h3 className="text-sm font-semibold text-[#111827] leading-snug">
+                  <h3 className="text-sm font-semibold text-[#1C241E] leading-snug">
                     {idx + 1}. {q.prompt}
                   </h3>
-                  <span className="font-mono text-xs tabular-nums text-[#6B7280] whitespace-nowrap shrink-0">
+                  <span className="font-mono text-xs tabular-nums text-[#67726B] whitespace-nowrap shrink-0">
                     {q.points} pts
                   </span>
                 </div>
@@ -311,8 +311,8 @@ export function StudentAssignmentView({
                           key={optIdx}
                           className={`flex items-center gap-3 px-3.5 py-2.5 rounded-md border text-sm cursor-pointer transition-colors ${
                             active
-                              ? 'border-[#0F4C5C] bg-[#EBF3F5]/60 text-[#111827]'
-                              : 'border-[#E5E7EB] hover:bg-[#F8F9FA] text-[#374151]'
+                              ? 'border-[#1F513F] bg-[#EBF3EE]/60 text-[#1C241E]'
+                              : 'border-[#E2DDD2] hover:bg-[#FAF8F3] text-[#374151]'
                           }`}
                         >
                           <input
@@ -327,7 +327,7 @@ export function StudentAssignmentView({
                                 autoFeedback: '',
                               })
                             }
-                            className="w-4 h-4 accent-[#0F4C5C]"
+                            className="w-4 h-4 accent-[#1F513F]"
                           />
                           <span>{opt}</span>
                         </label>
@@ -350,7 +350,7 @@ export function StudentAssignmentView({
                       })
                     }
                     placeholder="Type your answer..."
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none disabled:bg-[#F8F9FA]"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none disabled:bg-[#FAF8F3]"
                   />
                 )}
 
@@ -383,11 +383,11 @@ export function StudentAssignmentView({
                         value={ans?.answerText || ''}
                         onChange={(e) => updateAnswer(q.id, { answerText: e.target.value })}
                         placeholder="Optional note about your photographed work..."
-                        className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none disabled:bg-[#F8F9FA]"
+                        className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none disabled:bg-[#FAF8F3]"
                       />
                     )}
                     {!isLocked && photoIds.length < 5 && (
-                      <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#0F4C5C] border border-[#0F4C5C]/30 rounded-md hover:bg-[#EBF3F5] cursor-pointer transition-colors whitespace-nowrap">
+                      <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#1F513F] border border-[#1F513F]/30 rounded-md hover:bg-[#EBF3EE] cursor-pointer transition-colors whitespace-nowrap">
                         <Camera className="w-4 h-4" />
                         <span>
                           {uploadingKey === q.id ? 'Compressing & uploading...' : 'Upload photo of work'}
@@ -409,9 +409,9 @@ export function StudentAssignmentView({
                         <img
                           src={attachedPhoto.dataUrl}
                           alt={attachedPhoto.fileName}
-                          className="max-h-60 rounded-md border border-[#E5E7EB] object-contain bg-[#F8F9FA]"
+                          className="max-h-60 rounded-md border border-[#E2DDD2] object-contain bg-[#FAF8F3]"
                         />
-                        <div className="text-xs text-[#6B7280] mt-1">{attachedPhoto.fileName}</div>
+                        <div className="text-xs text-[#67726B] mt-1">{attachedPhoto.fileName}</div>
                       </div>
                     )}
                   </div>
@@ -426,7 +426,7 @@ export function StudentAssignmentView({
                           ? 'text-[#15803D]'
                           : ans.isCorrect === false
                           ? 'text-[#B91C1C]'
-                          : 'text-[#4B5563]'
+                          : 'text-[#4A554E]'
                       }`}
                     >
                       {ans.isCorrect === true && (
@@ -445,7 +445,7 @@ export function StudentAssignmentView({
                     <button
                       type="button"
                       onClick={() => handleCheckInstant(q.id)}
-                      className="text-xs font-medium text-[#0F4C5C] hover:underline whitespace-nowrap shrink-0"
+                      className="text-xs font-medium text-[#1F513F] hover:underline whitespace-nowrap shrink-0"
                     >
                       Check answer
                     </button>
@@ -458,9 +458,9 @@ export function StudentAssignmentView({
       )}
 
       {/* Additional notes & general photo upload */}
-      <section className="bg-white border border-[#E5E7EB] rounded-lg p-6 space-y-4">
+      <section className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4">
         <div>
-          <label htmlFor="sub-notes" className="block text-sm font-medium text-[#111827] mb-1.5">
+          <label htmlFor="sub-notes" className="block text-sm font-medium text-[#1C241E] mb-1.5">
             Additional typed work or notes
           </label>
           <textarea
@@ -471,15 +471,15 @@ export function StudentAssignmentView({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Share your working steps or questions for your teacher..."
-            className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none disabled:bg-[#F8F9FA]"
+            className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none disabled:bg-[#FAF8F3]"
           />
         </div>
 
         {assignment.allowPhotoSubmission && (
           <div className="space-y-3">
             {!isLocked && photoIds.length < 5 && (
-              <label className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#374151] border border-[#D1D5DB] rounded-md hover:bg-[#F3F4F6] cursor-pointer transition-colors whitespace-nowrap">
-                <ImageIcon className="w-4 h-4 text-[#0F4C5C]" />
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#374151] border border-[#D4CEC0] rounded-md hover:bg-[#F2EEE5] cursor-pointer transition-colors whitespace-nowrap">
+                <ImageIcon className="w-4 h-4 text-[#1F513F]" />
                 <span>
                   {uploadingKey === 'general' ? 'Uploading photo...' : `Attach photo (${photoIds.length}/5)`}
                 </span>
@@ -505,10 +505,10 @@ export function StudentAssignmentView({
                         <img
                           src={p.dataUrl}
                           alt={p.fileName}
-                          className="w-full h-32 object-cover rounded-md border border-[#E5E7EB]"
+                          className="w-full h-32 object-cover rounded-md border border-[#E2DDD2]"
                         />
                       ) : (
-                        <div className="w-full h-32 rounded-md border border-[#E5E7EB] bg-[#F8F9FA] flex items-center justify-center text-xs text-[#6B7280]">
+                        <div className="w-full h-32 rounded-md border border-[#E2DDD2] bg-[#FAF8F3] flex items-center justify-center text-xs text-[#67726B]">
                           Loading...
                         </div>
                       )}
@@ -517,7 +517,7 @@ export function StudentAssignmentView({
                           type="button"
                           onClick={() => setPhotoIds((prev) => prev.filter((id) => id !== pid))}
                           aria-label="Remove photo"
-                          className="absolute top-1.5 right-1.5 p-1 bg-white/90 border border-[#E5E7EB] rounded text-[#B91C1C] hover:bg-white"
+                          className="absolute top-1.5 right-1.5 p-1 bg-white/90 border border-[#E2DDD2] rounded text-[#B91C1C] hover:bg-white"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -548,7 +548,7 @@ export function StudentAssignmentView({
             type="button"
             disabled={saving}
             onClick={() => void handleSave(false)}
-            className="px-4 py-2 text-sm font-medium text-[#374151] border border-[#D1D5DB] bg-white rounded-md hover:bg-[#F3F4F6] disabled:opacity-60 whitespace-nowrap"
+            className="px-4 py-2 text-sm font-medium text-[#374151] border border-[#D4CEC0] bg-white rounded-md hover:bg-[#F2EEE5] disabled:opacity-60 whitespace-nowrap"
           >
             Save draft
           </button>
@@ -556,7 +556,7 @@ export function StudentAssignmentView({
             type="button"
             disabled={saving}
             onClick={() => void handleSave(true)}
-            className="px-5 py-2 text-sm font-medium text-white bg-[#0F4C5C] rounded-md hover:bg-[#0B3A47] disabled:opacity-60 whitespace-nowrap"
+            className="px-5 py-2 text-sm font-medium text-white bg-[#1F513F] rounded-md hover:bg-[#163B2E] disabled:opacity-60 whitespace-nowrap"
           >
             {saving ? 'Checking...' : 'Submit & get instant feedback'}
           </button>

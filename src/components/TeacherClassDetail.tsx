@@ -236,35 +236,35 @@ export function TeacherClassDetail({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4B5563] hover:text-[#111827] transition-colors"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A554E] hover:text-[#1C241E] transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         All classes
       </button>
 
       {/* Class Header Banner */}
-      <div className="bg-white border border-[#E5E7EB] rounded-lg overflow-hidden">
+      <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
         <ClassBanner bannerKey={classRoom.bannerKey} title={classRoom.name} className="h-36 sm:h-40" />
         <div className="px-6 py-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="text-xs text-[#6B7280] tabular-nums">
+            <div className="text-xs text-[#67726B] tabular-nums">
               {classRoom.academicYear} · {classRoom.term}
               {classRoom.section ? ` · ${classRoom.section}` : ''}
               {classRoom.room ? ` · ${classRoom.room}` : ''}
               {!isOwner ? ` · Shared by ${classRoom.teacherName}` : ''}
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#111827] mt-1">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#1C241E] mt-1">
               {classRoom.name}
             </h1>
           </div>
 
           <div className="flex items-center gap-4">
             <div className="text-left sm:text-right">
-              <div className="text-[11px] text-[#6B7280]">Classroom join code</div>
+              <div className="text-[11px] text-[#67726B]">Classroom join code</div>
               <button
                 type="button"
                 onClick={copyCode}
-                className="inline-flex items-center gap-2 font-mono text-base font-semibold text-[#0F4C5C] tracking-widest hover:text-[#0B3A47] mt-0.5"
+                className="inline-flex items-center gap-2 font-mono text-base font-semibold text-[#1F513F] tracking-widest hover:text-[#163B2E] mt-0.5"
               >
                 <span>{classRoom.joinCode}</span>
                 {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -277,7 +277,7 @@ export function TeacherClassDetail({
                   setEditingAssignment(null);
                   setShowComposer(true);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F4C5C] rounded-md hover:bg-[#0B3A47] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1F513F] rounded-md hover:bg-[#163B2E] transition-colors whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 Post homework
@@ -288,7 +288,7 @@ export function TeacherClassDetail({
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 p-1 bg-[#E5E7EB]/60 rounded-lg w-fit">
+      <div className="flex items-center gap-1 p-1 bg-[#E2DDD2]/60 rounded-xl w-fit">
         {(
           [
             { id: 'assignments', label: `Assignments (${assignments.length})` },
@@ -301,7 +301,7 @@ export function TeacherClassDetail({
             type="button"
             onClick={() => setTab(t.id)}
             className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-              tab === t.id ? 'bg-white text-[#111827] shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'
+              tab === t.id ? 'bg-white text-[#1C241E] shadow-xs' : 'text-[#4A554E] hover:text-[#1C241E]'
             }`}
           >
             {t.label}
@@ -316,7 +316,7 @@ export function TeacherClassDetail({
       )}
 
       {loading ? (
-        <div className="h-56 bg-white border border-[#E5E7EB] rounded-lg animate-pulse" />
+        <div className="h-56 bg-white border border-[#E2DDD2] rounded-xl animate-pulse" />
       ) : tab === 'assignments' ? (
         <div className="space-y-4">
           {selectedAssignment ? (
@@ -325,7 +325,7 @@ export function TeacherClassDetail({
                 <button
                   type="button"
                   onClick={() => setSelectedAssignmentId(null)}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4B5563] hover:text-[#111827]"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A554E] hover:text-[#1C241E]"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   Back to assignments
@@ -337,7 +337,7 @@ export function TeacherClassDetail({
                       setEditingAssignment(selectedAssignment);
                       setShowComposer(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0F4C5C] border border-[#0F4C5C]/30 rounded-md hover:bg-[#EBF3F5]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1F513F] border border-[#1F513F]/30 rounded-md hover:bg-[#EBF3EE]"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     Edit assignment
@@ -345,36 +345,36 @@ export function TeacherClassDetail({
                 )}
               </div>
 
-              <div className="bg-white border border-[#E5E7EB] rounded-lg p-6 space-y-4">
+              <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4">
                 <div>
-                  <div className="text-xs text-[#6B7280] tabular-nums">
+                  <div className="text-xs text-[#67726B] tabular-nums">
                     Due {formatShortDate(selectedAssignment.dueDate)} · {selectedAssignment.pointsPossible} pts · {selectedAssignment.questions.length} prompts
                     {selectedAssignment.hasReading ? ' · Includes textbook reading' : ''}
                   </div>
-                  <h2 className="font-display text-xl font-semibold text-[#111827] mt-1">
+                  <h2 className="font-display text-xl font-semibold text-[#1C241E] mt-1">
                     {selectedAssignment.title}
                   </h2>
                   {selectedAssignment.instructions && (
-                    <p className="text-sm text-[#4B5563] mt-2 leading-relaxed">
+                    <p className="text-sm text-[#4A554E] mt-2 leading-relaxed">
                       {selectedAssignment.instructions}
                     </p>
                   )}
                 </div>
 
                 {selectedAssignment.hasReading && (
-                  <div className="pt-4 border-t border-[#E5E7EB] text-sm">
-                    <div className="flex items-center gap-2 font-medium text-[#111827]">
-                      <BookOpen className="w-4 h-4 text-[#0F4C5C]" />
+                  <div className="pt-4 border-t border-[#E2DDD2] text-sm">
+                    <div className="flex items-center gap-2 font-medium text-[#1C241E]">
+                      <BookOpen className="w-4 h-4 text-[#1F513F]" />
                       <span>{selectedAssignment.readingBookTitle || 'Textbook reading'}</span>
                       {selectedAssignment.readingChapter && (
-                        <span className="text-[#6B7280] font-normal">· {selectedAssignment.readingChapter}</span>
+                        <span className="text-[#67726B] font-normal">· {selectedAssignment.readingChapter}</span>
                       )}
                       {selectedAssignment.readingPages && (
-                        <span className="text-[#6B7280] font-normal">({selectedAssignment.readingPages})</span>
+                        <span className="text-[#67726B] font-normal">({selectedAssignment.readingPages})</span>
                       )}
                     </div>
                     {selectedAssignment.readingSummary && (
-                      <p className="mt-2 text-sm text-[#4B5563] leading-relaxed">
+                      <p className="mt-2 text-sm text-[#4A554E] leading-relaxed">
                         {selectedAssignment.readingSummary}
                       </p>
                     )}
@@ -383,7 +383,7 @@ export function TeacherClassDetail({
                         href={selectedAssignment.readingExternalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#0F4C5C] hover:underline"
+                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#1F513F] hover:underline"
                       >
                         Open online textbook <ExternalLink className="w-3.5 h-3.5" />
                       </a>
@@ -393,15 +393,15 @@ export function TeacherClassDetail({
               </div>
 
               {/* Submissions table for this assignment */}
-              <div className="bg-white border border-[#E5E7EB] rounded-lg overflow-hidden divide-y divide-[#E5E7EB]">
-                <div className="px-5 py-3 bg-[#F8F9FA] text-xs font-medium text-[#6B7280] grid grid-cols-12 gap-4">
+              <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden divide-y divide-[#E2DDD2]">
+                <div className="px-5 py-3 bg-[#FAF8F3] text-xs font-medium text-[#67726B] grid grid-cols-12 gap-4">
                   <div className="col-span-5">Student</div>
                   <div className="col-span-3">Status</div>
                   <div className="col-span-2 text-right">Score</div>
                   <div className="col-span-2 text-right">Action</div>
                 </div>
                 {enrollments.length === 0 ? (
-                  <div className="p-6 text-sm text-[#6B7280] text-center">
+                  <div className="p-6 text-sm text-[#67726B] text-center">
                     No students enrolled yet. Invite students or share join code {classRoom.joinCode}.
                   </div>
                 ) : (
@@ -412,8 +412,8 @@ export function TeacherClassDetail({
                     return (
                       <div key={enr.id} className="px-5 py-3.5 grid grid-cols-12 gap-4 items-center text-sm">
                         <div className="col-span-5 min-w-0">
-                          <div className="font-medium text-[#111827] truncate">{enr.studentName}</div>
-                          <div className="text-xs text-[#6B7280] truncate">{enr.studentEmail}</div>
+                          <div className="font-medium text-[#1C241E] truncate">{enr.studentName}</div>
+                          <div className="text-xs text-[#67726B] truncate">{enr.studentEmail}</div>
                         </div>
                         <div className="col-span-3 text-xs">
                           {sub ? (
@@ -422,7 +422,7 @@ export function TeacherClassDetail({
                                 sub.status === 'graded'
                                   ? 'text-[#15803D] font-medium'
                                   : sub.status === 'submitted'
-                                  ? 'text-[#0F4C5C] font-medium'
+                                  ? 'text-[#1F513F] font-medium'
                                   : 'text-[#B45309]'
                               }
                             >
@@ -434,10 +434,10 @@ export function TeacherClassDetail({
                               {sub.photoIds?.length > 0 ? ` · ${sub.photoIds.length} photo` : ''}
                             </span>
                           ) : (
-                            <span className="text-[#6B7280]">Not started</span>
+                            <span className="text-[#67726B]">Not started</span>
                           )}
                         </div>
-                        <div className="col-span-2 text-right font-mono text-xs tabular-nums text-[#111827]">
+                        <div className="col-span-2 text-right font-mono text-xs tabular-nums text-[#1C241E]">
                           {sub ? `${sub.scoreEarned}/${sub.pointsPossible} (${sub.percentScore}%)` : '—'}
                         </div>
                         <div className="col-span-2 text-right">
@@ -451,7 +451,7 @@ export function TeacherClassDetail({
                                   enrollment: enr,
                                 })
                               }
-                              className="text-xs font-medium text-[#0F4C5C] hover:underline whitespace-nowrap"
+                              className="text-xs font-medium text-[#1F513F] hover:underline whitespace-nowrap"
                             >
                               {isOwner ? 'Review & grade' : 'View work'}
                             </button>
@@ -466,10 +466,10 @@ export function TeacherClassDetail({
               </div>
             </div>
           ) : assignments.length === 0 ? (
-            <div className="bg-white border border-[#E5E7EB] rounded-lg px-6 py-12 text-center">
+            <div className="bg-white border border-[#E2DDD2] rounded-xl px-6 py-12 text-center">
               <BookOpen className="w-9 h-9 text-[#9CA3AF] mx-auto mb-3 stroke-[1.5]" />
-              <p className="text-sm font-medium text-[#111827]">No assignments posted yet</p>
-              <p className="text-xs text-[#6B7280] mt-1">
+              <p className="text-sm font-medium text-[#1C241E]">No assignments posted yet</p>
+              <p className="text-xs text-[#67726B] mt-1">
                 Post homework questions with correct-answer feedback, photo uploads, or textbook readings.
               </p>
               {isOwner && (
@@ -479,7 +479,7 @@ export function TeacherClassDetail({
                     setEditingAssignment(null);
                     setShowComposer(true);
                   }}
-                  className="mt-4 inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F4C5C] rounded-md hover:bg-[#0B3A47]"
+                  className="mt-4 inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1F513F] rounded-md hover:bg-[#163B2E]"
                 >
                   <Plus className="w-4 h-4" />
                   Post first assignment
@@ -487,7 +487,7 @@ export function TeacherClassDetail({
               )}
             </div>
           ) : (
-            <div className="bg-white border border-[#E5E7EB] rounded-lg overflow-hidden divide-y divide-[#E5E7EB]">
+            <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden divide-y divide-[#E2DDD2]">
               {assignments.map((asg) => {
                 const turnedIn = submissions.filter(
                   (s) =>
@@ -497,14 +497,14 @@ export function TeacherClassDetail({
                 return (
                   <div
                     key={asg.id}
-                    className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#F8F9FA] transition-colors"
+                    className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FAF8F3] transition-colors"
                   >
                     <button
                       type="button"
                       onClick={() => setSelectedAssignmentId(asg.id)}
                       className="text-left flex-1 min-w-0"
                     >
-                      <div className="text-xs text-[#6B7280] tabular-nums">
+                      <div className="text-xs text-[#67726B] tabular-nums">
                         Due {formatShortDate(asg.dueDate)}
                         <span className="mx-1.5" aria-hidden="true">·</span>
                         {asg.assignmentType === 'reading'
@@ -516,7 +516,7 @@ export function TeacherClassDetail({
                         {asg.pointsPossible} pts
                         {asg.status === 'draft' ? ' · Draft' : ''}
                       </div>
-                      <h3 className="text-base font-semibold text-[#111827] mt-0.5 truncate hover:text-[#0F4C5C]">
+                      <h3 className="text-base font-semibold text-[#1C241E] mt-0.5 truncate hover:text-[#1F513F]">
                         {asg.title}
                       </h3>
                     </button>
@@ -539,7 +539,7 @@ export function TeacherClassDetail({
                               setShowComposer(true);
                             }}
                             aria-label={`Edit ${asg.title}`}
-                            className="p-1.5 text-[#6B7280] hover:text-[#111827] rounded"
+                            className="p-1.5 text-[#67726B] hover:text-[#1C241E] rounded"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
@@ -547,7 +547,7 @@ export function TeacherClassDetail({
                             type="button"
                             onClick={() => void handleDeleteAssignment(asg)}
                             aria-label={`Delete ${asg.title}`}
-                            className="p-1.5 text-[#6B7280] hover:text-[#B91C1C] rounded"
+                            className="p-1.5 text-[#67726B] hover:text-[#B91C1C] rounded"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -566,10 +566,10 @@ export function TeacherClassDetail({
           {isOwner && (
             <form
               onSubmit={handleInviteStudent}
-              className="bg-white border border-[#E5E7EB] rounded-lg p-5 space-y-4"
+              className="bg-white border border-[#E2DDD2] rounded-xl p-5 space-y-4"
             >
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
-                <UserPlus className="w-4 h-4 text-[#0F4C5C]" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#1C241E]">
+                <UserPlus className="w-4 h-4 text-[#1F513F]" />
                 <span>Invite student by email</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -580,7 +580,7 @@ export function TeacherClassDetail({
                   onChange={(e) => setInviteName(e.target.value)}
                   placeholder="Student name"
                   aria-label="Student name"
-                  className="px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                  className="px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                 />
                 <input
                   type="email"
@@ -590,7 +590,7 @@ export function TeacherClassDetail({
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="student@school.edu"
                   aria-label="Student email"
-                  className="px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                  className="px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                 />
                 <input
                   type="email"
@@ -599,17 +599,17 @@ export function TeacherClassDetail({
                   onChange={(e) => setInviteParent(e.target.value)}
                   placeholder="Parent email (optional)"
                   aria-label="Parent email"
-                  className="px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                  className="px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-[#6B7280]">
-                  Or share join code <span className="font-mono font-medium text-[#111827]">{classRoom.joinCode}</span> so students can enroll themselves.
+                <span className="text-xs text-[#67726B]">
+                  Or share join code <span className="font-mono font-medium text-[#1C241E]">{classRoom.joinCode}</span> so students can enroll themselves.
                 </span>
                 <button
                   type="submit"
                   disabled={inviting}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#0F4C5C] rounded-md hover:bg-[#0B3A47] transition-colors disabled:opacity-60 whitespace-nowrap"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#1F513F] rounded-md hover:bg-[#163B2E] transition-colors disabled:opacity-60 whitespace-nowrap"
                 >
                   {inviting ? 'Inviting...' : 'Send invite'}
                 </button>
@@ -619,8 +619,8 @@ export function TeacherClassDetail({
           )}
 
           {/* Student roster with completion bars */}
-          <div className="bg-white border border-[#E5E7EB] rounded-lg overflow-hidden divide-y divide-[#E5E7EB]">
-            <div className="hidden lg:grid lg:grid-cols-12 gap-4 px-5 py-3 bg-[#F8F9FA] text-xs font-medium text-[#6B7280]">
+          <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden divide-y divide-[#E2DDD2]">
+            <div className="hidden lg:grid lg:grid-cols-12 gap-4 px-5 py-3 bg-[#FAF8F3] text-xs font-medium text-[#67726B]">
               <div className="col-span-4">Student &amp; parents</div>
               <div className="col-span-4">Completion rate</div>
               <div className="col-span-2 text-right">Avg score</div>
@@ -630,7 +630,7 @@ export function TeacherClassDetail({
             {enrollments.length === 0 ? (
               <div className="p-10 text-center">
                 <Users className="w-8 h-8 text-[#9CA3AF] mx-auto mb-2 stroke-[1.5]" />
-                <p className="text-sm text-[#4B5563]">No students have joined yet.</p>
+                <p className="text-sm text-[#4A554E]">No students have joined yet.</p>
               </div>
             ) : (
               enrollments.map((enr) => {
@@ -647,13 +647,13 @@ export function TeacherClassDetail({
                     className="px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-center"
                   >
                     <div className="lg:col-span-4 min-w-0">
-                      <div className="text-sm font-semibold text-[#111827] truncate">
+                      <div className="text-sm font-semibold text-[#1C241E] truncate">
                         {enr.studentName}
                       </div>
-                      <div className="text-xs text-[#6B7280] truncate">
+                      <div className="text-xs text-[#67726B] truncate">
                         {enr.studentEmail} · {enr.status === 'active' ? 'Joined' : 'Invited'}
                       </div>
-                      <div className="text-xs text-[#4B5563] mt-1">
+                      <div className="text-xs text-[#4A554E] mt-1">
                         {enr.parentEmails.length > 0 ? (
                           <span>Parent: {enr.parentEmails.join(', ')}</span>
                         ) : (
@@ -666,7 +666,7 @@ export function TeacherClassDetail({
                               setLinkingStudentId(enr.id);
                               setNewParentEmail('');
                             }}
-                            className="ml-2 text-[#0F4C5C] font-medium hover:underline"
+                            className="ml-2 text-[#1F513F] font-medium hover:underline"
                           >
                             + Share parent
                           </button>
@@ -679,19 +679,19 @@ export function TeacherClassDetail({
                             value={newParentEmail}
                             onChange={(e) => setNewParentEmail(e.target.value)}
                             placeholder="parent@email.com"
-                            className="flex-1 min-w-0 px-2.5 py-1 text-xs border border-[#D1D5DB] rounded"
+                            className="flex-1 min-w-0 px-2.5 py-1 text-xs border border-[#D4CEC0] rounded"
                           />
                           <button
                             type="button"
                             onClick={() => void handleLinkParent(enr)}
-                            className="px-2.5 py-1 text-xs font-medium text-white bg-[#0F4C5C] rounded whitespace-nowrap"
+                            className="px-2.5 py-1 text-xs font-medium text-white bg-[#1F513F] rounded whitespace-nowrap"
                           >
                             Add
                           </button>
                           <button
                             type="button"
                             onClick={() => setLinkingStudentId(null)}
-                            className="text-xs text-[#6B7280]"
+                            className="text-xs text-[#67726B]"
                           >
                             Cancel
                           </button>
@@ -703,9 +703,9 @@ export function TeacherClassDetail({
                       <ProgressBar completed={st.completed} total={totalAsg} />
                     </div>
 
-                    <div className="lg:col-span-2 lg:text-right font-mono text-sm tabular-nums text-[#111827]">
+                    <div className="lg:col-span-2 lg:text-right font-mono text-sm tabular-nums text-[#1C241E]">
                       {st.completed > 0 ? `${st.avg}%` : '—'}
-                      <span className="block text-[11px] font-sans text-[#6B7280]">
+                      <span className="block text-[11px] font-sans text-[#67726B]">
                         {st.readingDone} readings
                       </span>
                     </div>
@@ -714,7 +714,7 @@ export function TeacherClassDetail({
                       <button
                         type="button"
                         onClick={() => onInspectCrossYear(enr.studentEmail)}
-                        className="text-xs font-medium text-[#0F4C5C] hover:underline whitespace-nowrap"
+                        className="text-xs font-medium text-[#1F513F] hover:underline whitespace-nowrap"
                       >
                         All years
                       </button>
@@ -723,7 +723,7 @@ export function TeacherClassDetail({
                           type="button"
                           onClick={() => void handleRemoveStudent(enr)}
                           aria-label={`Remove ${enr.studentName}`}
-                          className="p-1 text-[#6B7280] hover:text-[#B91C1C]"
+                          className="p-1 text-[#67726B] hover:text-[#B91C1C]"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -738,11 +738,11 @@ export function TeacherClassDetail({
       ) : (
         /* Sharing & Settings Tab */
         <div className="space-y-6 max-w-2xl">
-          <div className="bg-white border border-[#E5E7EB] rounded-lg p-6 space-y-4">
-            <h2 className="font-display text-lg font-semibold text-[#111827]">
+          <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4">
+            <h2 className="font-display text-lg font-semibold text-[#1C241E]">
               Share with colleague teachers
             </h2>
-            <p className="text-sm text-[#4B5563] leading-relaxed">
+            <p className="text-sm text-[#4A554E] leading-relaxed">
               Give another teacher, counselor, or next year&apos;s instructor read-only visibility into student completion rates in this class.
             </p>
             {isOwner && (
@@ -753,11 +753,11 @@ export function TeacherClassDetail({
                   value={coTeacherEmail}
                   onChange={(e) => setCoTeacherEmail(e.target.value)}
                   placeholder="colleague@school.edu"
-                  className="flex-1 px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                  className="flex-1 px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#0F4C5C] rounded-md hover:bg-[#0B3A47] whitespace-nowrap"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#1F513F] rounded-md hover:bg-[#163B2E] whitespace-nowrap"
                 >
                   Share class
                 </button>
@@ -765,9 +765,9 @@ export function TeacherClassDetail({
             )}
             {coTeacherMsg && <p className="text-xs font-medium text-[#15803D]">{coTeacherMsg}</p>}
             {classRoom.sharedTeacherEmails?.length > 0 && (
-              <div className="pt-2 border-t border-[#E5E7EB]">
-                <div className="text-xs text-[#6B7280] mb-1">Currently shared with</div>
-                <div className="text-sm text-[#111827]">
+              <div className="pt-2 border-t border-[#E2DDD2]">
+                <div className="text-xs text-[#67726B] mb-1">Currently shared with</div>
+                <div className="text-sm text-[#1C241E]">
                   {classRoom.sharedTeacherEmails.join(', ')}
                 </div>
               </div>
@@ -775,11 +775,11 @@ export function TeacherClassDetail({
           </div>
 
           {isOwner && (
-            <div className="bg-white border border-[#E5E7EB] rounded-lg p-6 space-y-3">
-              <h2 className="font-display text-base font-semibold text-[#111827]">
+            <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-3">
+              <h2 className="font-display text-base font-semibold text-[#1C241E]">
                 Delete class
               </h2>
-              <p className="text-sm text-[#4B5563]">
+              <p className="text-sm text-[#4A554E]">
                 Removes this class and deactivates join code <span className="font-mono">{classRoom.joinCode}</span>.
               </p>
               {!confirmDeleteClass ? (
@@ -802,7 +802,7 @@ export function TeacherClassDetail({
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteClass(false)}
-                    className="px-3 py-2 text-sm text-[#4B5563]"
+                    className="px-3 py-2 text-sm text-[#4A554E]"
                   >
                     Cancel
                   </button>

@@ -104,8 +104,8 @@ export function CrossYearProgressView({
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="h-9 w-64 bg-[#E5E7EB] rounded-md animate-pulse" />
-        <div className="h-48 bg-white border border-[#E5E7EB] rounded-lg animate-pulse" />
+        <div className="h-9 w-64 bg-[#E2DDD2] rounded-md animate-pulse" />
+        <div className="h-48 bg-white border border-[#E2DDD2] rounded-xl animate-pulse" />
       </div>
     );
   }
@@ -113,22 +113,22 @@ export function CrossYearProgressView({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827]">
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C241E]">
           Cross-class &amp; multi-year progress
         </h1>
-        <p className="text-sm text-[#4B5563] mt-1">
+        <p className="text-sm text-[#4A554E] mt-1">
           Inspect each student&apos;s homework completion across all classes you teach or co-teach, spanning past and current academic years.
         </p>
       </div>
 
       {/* Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5E7EB]">
-        <div className="flex items-center gap-1 p-1 bg-[#E5E7EB]/60 rounded-lg overflow-x-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2DDD2]">
+        <div className="flex items-center gap-1 p-1 bg-[#E2DDD2]/60 rounded-xl overflow-x-auto">
           <button
             type="button"
             onClick={() => setYearFilter('all')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-              yearFilter === 'all' ? 'bg-white text-[#111827] shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'
+              yearFilter === 'all' ? 'bg-white text-[#1C241E] shadow-xs' : 'text-[#4A554E] hover:text-[#1C241E]'
             }`}
           >
             All years
@@ -139,7 +139,7 @@ export function CrossYearProgressView({
               type="button"
               onClick={() => setYearFilter(yr)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${
-                yearFilter === yr ? 'bg-white text-[#111827] shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'
+                yearFilter === yr ? 'bg-white text-[#1C241E] shadow-xs' : 'text-[#4A554E] hover:text-[#1C241E]'
               }`}
             >
               {yr}
@@ -148,30 +148,30 @@ export function CrossYearProgressView({
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#67726B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter by student, email, or class..."
             aria-label="Filter students"
-            className="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+            className="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
           />
         </div>
       </div>
 
       {students.length === 0 ? (
-        <div className="bg-white border border-[#E5E7EB] rounded-lg px-6 py-12 text-center">
+        <div className="bg-white border border-[#E2DDD2] rounded-xl px-6 py-12 text-center">
           <Users className="w-9 h-9 text-[#9CA3AF] mx-auto mb-3 stroke-[1.5]" />
-          <p className="text-sm font-medium text-[#111827]">No student records yet</p>
-          <p className="text-xs text-[#6B7280] mt-1">
+          <p className="text-sm font-medium text-[#1C241E]">No student records yet</p>
+          <p className="text-xs text-[#67726B] mt-1">
             Invite students by email or share a class join code to track completion across years.
           </p>
         </div>
       ) : (
-        <div className="bg-white border border-[#E5E7EB] rounded-lg overflow-hidden divide-y divide-[#E5E7EB]">
+        <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden divide-y divide-[#E2DDD2]">
           {/* Table Header */}
-          <div className="hidden lg:grid lg:grid-cols-12 gap-4 px-5 py-3 bg-[#F8F9FA] text-xs font-medium text-[#6B7280]">
+          <div className="hidden lg:grid lg:grid-cols-12 gap-4 px-5 py-3 bg-[#FAF8F3] text-xs font-medium text-[#67726B]">
             <div className="col-span-4">Student</div>
             <div className="col-span-2">Years &amp; classes</div>
             <div className="col-span-4">Overall completion</div>
@@ -185,20 +185,20 @@ export function CrossYearProgressView({
                 <button
                   type="button"
                   onClick={() => setExpanded(isOpen ? null : s.email)}
-                  className="w-full px-5 py-4 hover:bg-[#F8F9FA] transition-colors text-left grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-center"
+                  className="w-full px-5 py-4 hover:bg-[#FAF8F3] transition-colors text-left grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-center"
                 >
                   <div className="lg:col-span-4 flex items-center gap-2.5 min-w-0">
                     {isOpen ? (
-                      <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
+                      <ChevronDown className="w-4 h-4 text-[#67726B] shrink-0" />
                     ) : (
-                      <ChevronRight className="w-4 h-4 text-[#6B7280] shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-[#67726B] shrink-0" />
                     )}
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#111827] truncate">{s.name}</div>
-                      <div className="text-xs text-[#6B7280] truncate">{s.email}</div>
+                      <div className="text-sm font-semibold text-[#1C241E] truncate">{s.name}</div>
+                      <div className="text-xs text-[#67726B] truncate">{s.email}</div>
                     </div>
                   </div>
-                  <div className="lg:col-span-2 text-xs text-[#4B5563] tabular-nums pl-6 lg:pl-0">
+                  <div className="lg:col-span-2 text-xs text-[#4A554E] tabular-nums pl-6 lg:pl-0">
                     {s.enrollments.length} {s.enrollments.length === 1 ? 'class' : 'classes'}
                     <span className="mx-1.5" aria-hidden="true">·</span>
                     {s.years.length} {s.years.length === 1 ? 'year' : 'years'}
@@ -206,22 +206,22 @@ export function CrossYearProgressView({
                   <div className="lg:col-span-4 pl-6 lg:pl-0">
                     <ProgressBar completed={s.completedTotal} total={s.assignmentsTotal} />
                   </div>
-                  <div className="lg:col-span-2 pl-6 lg:pl-0 lg:text-right font-mono text-sm tabular-nums text-[#111827]">
+                  <div className="lg:col-span-2 pl-6 lg:pl-0 lg:text-right font-mono text-sm tabular-nums text-[#1C241E]">
                     {s.completedTotal > 0 ? `${s.avgScore}%` : '—'}
-                    <span className="block text-[11px] font-sans text-[#6B7280]">
+                    <span className="block text-[11px] font-sans text-[#67726B]">
                       {s.readingsTotal} {s.readingsTotal === 1 ? 'reading' : 'readings'}
                     </span>
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="bg-[#F8F9FA] px-5 sm:px-11 py-4 border-t border-[#E5E7EB] space-y-3">
+                  <div className="bg-[#FAF8F3] px-5 sm:px-11 py-4 border-t border-[#E2DDD2] space-y-3">
                     {s.parentEmails.length > 0 && (
-                      <div className="text-xs text-[#4B5563]">
-                        Parents shared: <span className="text-[#111827]">{s.parentEmails.join(', ')}</span>
+                      <div className="text-xs text-[#4A554E]">
+                        Parents shared: <span className="text-[#1C241E]">{s.parentEmails.join(', ')}</span>
                       </div>
                     )}
-                    <div className="divide-y divide-[#E5E7EB] border-t border-[#E5E7EB]">
+                    <div className="divide-y divide-[#E2DDD2] border-t border-[#E2DDD2]">
                       {s.enrollments.map((enr) => {
                         const canOpen = classMap.has(enr.classId);
                         return (
@@ -230,19 +230,19 @@ export function CrossYearProgressView({
                             className="py-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
                           >
                             <div className="sm:col-span-5 min-w-0">
-                              <div className="text-xs text-[#6B7280] tabular-nums">
+                              <div className="text-xs text-[#67726B] tabular-nums">
                                 {enr.academicYear} · {enr.term} · {enr.teacherName}
                               </div>
                               {canOpen ? (
                                 <button
                                   type="button"
                                   onClick={() => onOpenClass(enr.classId)}
-                                  className="text-sm font-medium text-[#0F4C5C] hover:underline truncate block mt-0.5"
+                                  className="text-sm font-medium text-[#1F513F] hover:underline truncate block mt-0.5"
                                 >
                                   {enr.className}
                                 </button>
                               ) : (
-                                <div className="text-sm font-medium text-[#111827] truncate mt-0.5">
+                                <div className="text-sm font-medium text-[#1C241E] truncate mt-0.5">
                                   {enr.className}
                                 </div>
                               )}

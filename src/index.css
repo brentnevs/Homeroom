@@ -1,23 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #F8F9FA;
+  --color-canvas: #FAF8F3;
   --color-surface: #FFFFFF;
-  --color-ink: #111827;
-  --color-ink-secondary: #4B5563;
-  --color-ink-muted: #6B7280;
-  --color-rule: #E5E7EB;
-  --color-accent: #0F4C5C;
-  --color-accent-hover: #0B3A47;
-  --color-accent-soft: #EBF3F5;
+  --color-paper: #FCFBF7;
+  --color-ink: #1C241E;
+  --color-ink-secondary: #4A554E;
+  --color-ink-muted: #67726B;
+  --color-rule: #E2DDD2;
+  --color-accent: #1F513F;
+  --color-accent-hover: #163B2E;
+  --color-accent-soft: #EBF3EE;
   --color-complete: #15803D;
   --color-complete-soft: #ECFDF5;
   --color-review: #B45309;
-  --color-review-soft: #FFFBEB;
+  --color-review-soft: #FEF3C7;
   --color-missing: #B91C1C;
   --color-missing-soft: #FEF2F2;
 }
@@ -27,6 +28,8 @@
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink);
+    background-image: radial-gradient(rgba(31, 81, 63, 0.055) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -37,8 +40,26 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .notebook-paper {
+    background-color: #FCFBF7;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 27px,
+      rgba(35, 78, 112, 0.075) 27px,
+      rgba(35, 78, 112, 0.075) 28px
+    );
+  }
+
+  .chalkboard-surface {
+    background-color: #1F513F;
+    background-image:
+      radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.06) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 80%, rgba(255, 255, 255, 0.04) 0%, transparent 50%);
+  }
+
   button, a, select, input, textarea {
-    outline-color: #0F4C5C;
+    outline-color: #1F513F;
   }
 }
 

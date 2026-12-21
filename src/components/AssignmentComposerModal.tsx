@@ -155,19 +155,19 @@ export function AssignmentComposerModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#111827]/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#1C241E]/45 backdrop-blur-[1px] flex items-center justify-center p-4">
       <div
-        className="w-full max-w-3xl max-h-[90vh] flex flex-col bg-white border border-[#E5E7EB] rounded-lg shadow-xl overflow-hidden"
+        className="w-full max-w-3xl max-h-[90vh] flex flex-col bg-white border border-[#E2DDD2] rounded-xl shadow-xl overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="asg-modal-title"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2DDD2] shrink-0">
           <div>
-            <h2 id="asg-modal-title" className="font-display text-lg font-semibold text-[#111827]">
+            <h2 id="asg-modal-title" className="font-display text-lg font-semibold text-[#1C241E]">
               {existing ? 'Edit assignment' : 'Post homework or reading'}
             </h2>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <p className="text-xs text-[#67726B] mt-0.5">
               {classRoom.name} · {classRoom.academicYear}
             </p>
           </div>
@@ -175,7 +175,7 @@ export function AssignmentComposerModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 text-[#6B7280] hover:text-[#111827] rounded-md"
+            className="p-1.5 text-[#67726B] hover:text-[#1C241E] rounded-md"
           >
             <X className="w-5 h-5" />
           </button>
@@ -185,7 +185,7 @@ export function AssignmentComposerModal({
           {/* Core details */}
           <div className="space-y-4">
             <div>
-              <label htmlFor="asg-title" className="block text-sm font-medium text-[#111827] mb-1.5">
+              <label htmlFor="asg-title" className="block text-sm font-medium text-[#1C241E] mb-1.5">
                 Title
               </label>
               <input
@@ -196,13 +196,13 @@ export function AssignmentComposerModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Chapter 4 Practice & Linear Graphs"
-                className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="asg-type" className="block text-sm font-medium text-[#111827] mb-1.5">
+                <label htmlFor="asg-type" className="block text-sm font-medium text-[#1C241E] mb-1.5">
                   Assignment type
                 </label>
                 <select
@@ -213,7 +213,7 @@ export function AssignmentComposerModal({
                     setAssignmentType(next);
                     if (next === 'reading') setHasReading(true);
                   }}
-                  className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md bg-white focus:border-[#0F4C5C] outline-none"
+                  className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md bg-white focus:border-[#1F513F] outline-none"
                 >
                   <option value="mixed">Homework + Reading</option>
                   <option value="homework">Homework questions</option>
@@ -221,7 +221,7 @@ export function AssignmentComposerModal({
                 </select>
               </div>
               <div>
-                <label htmlFor="asg-due" className="block text-sm font-medium text-[#111827] mb-1.5">
+                <label htmlFor="asg-due" className="block text-sm font-medium text-[#1C241E] mb-1.5">
                   Due date
                 </label>
                 <input
@@ -229,18 +229,18 @@ export function AssignmentComposerModal({
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md bg-white focus:border-[#0F4C5C] outline-none tabular-nums"
+                  className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md bg-white focus:border-[#1F513F] outline-none tabular-nums"
                 />
               </div>
               <div>
-                <label htmlFor="asg-status" className="block text-sm font-medium text-[#111827] mb-1.5">
+                <label htmlFor="asg-status" className="block text-sm font-medium text-[#1C241E] mb-1.5">
                   Visibility
                 </label>
                 <select
                   id="asg-status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value as 'published' | 'draft')}
-                  className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md bg-white focus:border-[#0F4C5C] outline-none"
+                  className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md bg-white focus:border-[#1F513F] outline-none"
                 >
                   <option value="published">Published to students</option>
                   <option value="draft">Save as draft</option>
@@ -249,7 +249,7 @@ export function AssignmentComposerModal({
             </div>
 
             <div>
-              <label htmlFor="asg-inst" className="block text-sm font-medium text-[#111827] mb-1.5">
+              <label htmlFor="asg-inst" className="block text-sm font-medium text-[#1C241E] mb-1.5">
                 Instructions
               </label>
               <textarea
@@ -259,7 +259,7 @@ export function AssignmentComposerModal({
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
                 placeholder="Explain what students should read, solve, or photograph."
-                className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none resize-y"
+                className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none resize-y"
               />
             </div>
 
@@ -269,7 +269,7 @@ export function AssignmentComposerModal({
                   type="checkbox"
                   checked={allowPhotoSubmission}
                   onChange={(e) => setAllowPhotoSubmission(e.target.checked)}
-                  className="w-4 h-4 rounded accent-[#0F4C5C]"
+                  className="w-4 h-4 rounded accent-[#1F513F]"
                 />
                 <span>Allow photo uploads of handwritten work</span>
               </label>
@@ -278,7 +278,7 @@ export function AssignmentComposerModal({
                   type="checkbox"
                   checked={revealCorrectAnswers}
                   onChange={(e) => setRevealCorrectAnswers(e.target.checked)}
-                  className="w-4 h-4 rounded accent-[#0F4C5C]"
+                  className="w-4 h-4 rounded accent-[#1F513F]"
                 />
                 <span>Show correct answer immediately on wrong attempts</span>
               </label>
@@ -286,15 +286,15 @@ export function AssignmentComposerModal({
           </div>
 
           {/* Textbook Reading Section */}
-          <div className="pt-5 border-t border-[#E5E7EB]">
-            <label className="inline-flex items-center gap-2.5 text-sm font-semibold text-[#111827] cursor-pointer">
+          <div className="pt-5 border-t border-[#E2DDD2]">
+            <label className="inline-flex items-center gap-2.5 text-sm font-semibold text-[#1C241E] cursor-pointer">
               <input
                 type="checkbox"
                 checked={hasReading}
                 onChange={(e) => setHasReading(e.target.checked)}
-                className="w-4 h-4 rounded accent-[#0F4C5C]"
+                className="w-4 h-4 rounded accent-[#1F513F]"
               />
-              <BookOpen className="w-4 h-4 text-[#0F4C5C]" />
+              <BookOpen className="w-4 h-4 text-[#1F513F]" />
               <span>Include textbook reading</span>
             </label>
 
@@ -302,7 +302,7 @@ export function AssignmentComposerModal({
               <div className="mt-4 space-y-3 pl-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#4B5563] mb-1">
+                    <label className="block text-xs font-medium text-[#4A554E] mb-1">
                       Textbook title
                     </label>
                     <input
@@ -311,11 +311,11 @@ export function AssignmentComposerModal({
                       value={readingBookTitle}
                       onChange={(e) => setReadingBookTitle(e.target.value)}
                       placeholder="Algebra II: Functions & Modeling"
-                      className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                      className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#4B5563] mb-1">
+                    <label className="block text-xs font-medium text-[#4A554E] mb-1">
                       Chapter or section
                     </label>
                     <input
@@ -324,13 +324,13 @@ export function AssignmentComposerModal({
                       value={readingChapter}
                       onChange={(e) => setReadingChapter(e.target.value)}
                       placeholder="Chapter 4.2 — Slope-Intercept Form"
-                      className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                      className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#4B5563] mb-1">
+                    <label className="block text-xs font-medium text-[#4A554E] mb-1">
                       Pages
                     </label>
                     <input
@@ -339,11 +339,11 @@ export function AssignmentComposerModal({
                       value={readingPages}
                       onChange={(e) => setReadingPages(e.target.value)}
                       placeholder="pp. 142–151"
-                      className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                      className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#4B5563] mb-1">
+                    <label className="block text-xs font-medium text-[#4A554E] mb-1">
                       Est. minutes
                     </label>
                     <input
@@ -352,11 +352,11 @@ export function AssignmentComposerModal({
                       max={300}
                       value={readingDurationMin}
                       onChange={(e) => setReadingDurationMin(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none tabular-nums"
+                      className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#4B5563] mb-1">
+                    <label className="block text-xs font-medium text-[#4A554E] mb-1">
                       Online textbook link (optional)
                     </label>
                     <input
@@ -365,12 +365,12 @@ export function AssignmentComposerModal({
                       value={readingExternalUrl}
                       onChange={(e) => setReadingExternalUrl(e.target.value)}
                       placeholder="https://..."
-                      className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                      className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#4B5563] mb-1">
+                  <label className="block text-xs font-medium text-[#4A554E] mb-1">
                     Reading excerpt or key concepts (shown inside Homeroom)
                   </label>
                   <textarea
@@ -379,7 +379,7 @@ export function AssignmentComposerModal({
                     value={readingSummary}
                     onChange={(e) => setReadingSummary(e.target.value)}
                     placeholder="Paste key definitions, equations, or the short passage students should read."
-                    className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none resize-y"
+                    className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none resize-y"
                   />
                 </div>
               </div>
@@ -387,13 +387,13 @@ export function AssignmentComposerModal({
           </div>
 
           {/* Questions & Instant Feedback Builder */}
-          <div className="pt-5 border-t border-[#E5E7EB]">
+          <div className="pt-5 border-t border-[#E2DDD2]">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-semibold text-[#111827]">
+                <h3 className="text-sm font-semibold text-[#1C241E]">
                   Questions &amp; answer checks
                 </h3>
-                <p className="text-xs text-[#6B7280] mt-0.5 tabular-nums">
+                <p className="text-xs text-[#67726B] mt-0.5 tabular-nums">
                   {questions.length} of 12 prompts · {totalPoints} total points
                 </p>
               </div>
@@ -401,7 +401,7 @@ export function AssignmentComposerModal({
                 <button
                   type="button"
                   onClick={() => setQuestions((prev) => [...prev, makeEmptyQuestion('multiple_choice')])}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0F4C5C] border border-[#0F4C5C]/30 rounded-md hover:bg-[#EBF3F5] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1F513F] border border-[#1F513F]/30 rounded-md hover:bg-[#EBF3EE] transition-colors whitespace-nowrap"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add question
@@ -411,9 +411,9 @@ export function AssignmentComposerModal({
 
             <div className="space-y-6">
               {questions.map((q, idx) => (
-                <div key={q.id} className="pb-6 border-b border-[#E5E7EB] last:border-b-0 last:pb-0 space-y-3">
+                <div key={q.id} className="pb-6 border-b border-[#E2DDD2] last:border-b-0 last:pb-0 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="font-mono text-xs font-medium text-[#6B7280]">
+                    <span className="font-mono text-xs font-medium text-[#67726B]">
                       Question {idx + 1}
                     </span>
                     <div className="flex items-center gap-2">
@@ -421,7 +421,7 @@ export function AssignmentComposerModal({
                         value={q.type}
                         onChange={(e) => changeQuestionType(idx, e.target.value as QuestionType)}
                         aria-label={`Question ${idx + 1} type`}
-                        className="px-2.5 py-1 text-xs border border-[#D1D5DB] rounded-md bg-white text-[#111827]"
+                        className="px-2.5 py-1 text-xs border border-[#D4CEC0] rounded-md bg-white text-[#1C241E]"
                       >
                         <option value="multiple_choice">Multiple choice</option>
                         <option value="short_answer">Short answer</option>
@@ -435,14 +435,14 @@ export function AssignmentComposerModal({
                         value={q.points}
                         onChange={(e) => updateQuestion(idx, { points: Number(e.target.value) })}
                         aria-label={`Question ${idx + 1} points`}
-                        className="w-16 px-2 py-1 text-xs border border-[#D1D5DB] rounded-md tabular-nums text-right"
+                        className="w-16 px-2 py-1 text-xs border border-[#D4CEC0] rounded-md tabular-nums text-right"
                       />
-                      <span className="text-xs text-[#6B7280]">pts</span>
+                      <span className="text-xs text-[#67726B]">pts</span>
                       <button
                         type="button"
                         onClick={() => setQuestions((prev) => prev.filter((_, i) => i !== idx))}
                         aria-label={`Remove question ${idx + 1}`}
-                        className="p-1 text-[#6B7280] hover:text-[#B91C1C] transition-colors"
+                        className="p-1 text-[#67726B] hover:text-[#B91C1C] transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -455,12 +455,12 @@ export function AssignmentComposerModal({
                     value={q.prompt}
                     onChange={(e) => updateQuestion(idx, { prompt: e.target.value })}
                     placeholder="Type the question or prompt..."
-                    className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                    className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                   />
 
                   {q.type === 'multiple_choice' && (
                     <div className="space-y-2 pl-2">
-                      <div className="text-xs text-[#6B7280]">
+                      <div className="text-xs text-[#67726B]">
                         Select the radio button next to the correct answer option:
                       </div>
                       {q.options.map((opt, optIdx) => (
@@ -479,7 +479,7 @@ export function AssignmentComposerModal({
                             value={opt}
                             onChange={(e) => updateOption(idx, optIdx, e.target.value)}
                             placeholder={`Option ${optIdx + 1}`}
-                            className="flex-1 px-3 py-1.5 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                            className="flex-1 px-3 py-1.5 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                           />
                         </div>
                       ))}
@@ -489,7 +489,7 @@ export function AssignmentComposerModal({
                   {q.type === 'short_answer' && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-2">
                       <div>
-                        <label className="block text-xs font-medium text-[#4B5563] mb-1">
+                        <label className="block text-xs font-medium text-[#4A554E] mb-1">
                           Correct answer(s) — separate alternatives with |
                         </label>
                         <input
@@ -498,15 +498,15 @@ export function AssignmentComposerModal({
                           value={q.correctAnswer}
                           onChange={(e) => updateQuestion(idx, { correctAnswer: e.target.value })}
                           placeholder="e.g. 4|x=4|x = 4 (optional)"
-                          className="w-full px-3 py-1.5 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                          className="w-full px-3 py-1.5 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                         />
                       </div>
-                      <label className="inline-flex items-center gap-2 text-xs text-[#4B5563] self-end pb-2 cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-xs text-[#4A554E] self-end pb-2 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={q.caseSensitive}
                           onChange={(e) => updateQuestion(idx, { caseSensitive: e.target.checked })}
-                          className="w-3.5 h-3.5 rounded accent-[#0F4C5C]"
+                          className="w-3.5 h-3.5 rounded accent-[#1F513F]"
                         />
                         <span>Case sensitive match</span>
                       </label>
@@ -516,7 +516,7 @@ export function AssignmentComposerModal({
                   {(q.type === 'multiple_choice' || q.type === 'short_answer' || q.type === 'textbook_check') && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-2">
                       <div>
-                        <label className="block text-xs font-medium text-[#4B5563] mb-1">
+                        <label className="block text-xs font-medium text-[#4A554E] mb-1">
                           Instant feedback if correct
                         </label>
                         <input
@@ -525,11 +525,11 @@ export function AssignmentComposerModal({
                           value={q.feedbackCorrect}
                           onChange={(e) => updateQuestion(idx, { feedbackCorrect: e.target.value })}
                           placeholder="Great work! Optional note..."
-                          className="w-full px-3 py-1.5 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                          className="w-full px-3 py-1.5 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#4B5563] mb-1">
+                        <label className="block text-xs font-medium text-[#4A554E] mb-1">
                           Instant feedback / hint if incorrect
                         </label>
                         <input
@@ -538,7 +538,7 @@ export function AssignmentComposerModal({
                           value={q.feedbackIncorrect}
                           onChange={(e) => updateQuestion(idx, { feedbackIncorrect: e.target.value })}
                           placeholder="Check chapter 4.2..."
-                          className="w-full px-3 py-1.5 text-sm border border-[#D1D5DB] rounded-md focus:border-[#0F4C5C] outline-none"
+                          className="w-full px-3 py-1.5 text-sm border border-[#D4CEC0] rounded-md focus:border-[#1F513F] outline-none"
                         />
                       </div>
                     </div>
@@ -554,18 +554,18 @@ export function AssignmentComposerModal({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E5E7EB]">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E2DDD2]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-[#374151] hover:bg-[#F3F4F6] rounded-md transition-colors whitespace-nowrap"
+              className="px-4 py-2 text-sm font-medium text-[#374151] hover:bg-[#F2EEE5] rounded-md transition-colors whitespace-nowrap"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 text-sm font-medium text-white bg-[#0F4C5C] rounded-md hover:bg-[#0B3A47] transition-colors disabled:opacity-60 whitespace-nowrap"
+              className="px-5 py-2 text-sm font-medium text-white bg-[#1F513F] rounded-md hover:bg-[#163B2E] transition-colors disabled:opacity-60 whitespace-nowrap"
             >
               {saving ? 'Saving...' : existing ? 'Save changes' : 'Post assignment'}
             </button>

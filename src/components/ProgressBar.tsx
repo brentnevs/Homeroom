@@ -18,19 +18,19 @@ export function ProgressBar({ completed, total, showLabel = true, compact = fals
     status.tone === 'complete'
       ? 'bg-[#15803D]'
       : status.tone === 'track'
-      ? 'bg-[#0F4C5C]'
+      ? 'bg-[#1F513F]'
       : status.tone === 'attention'
-      ? 'bg-[#B45309]'
-      : 'bg-[#9CA3AF]';
+      ? 'bg-[#D97706]'
+      : 'bg-[#A8A29E]';
 
   const textClass =
     status.tone === 'complete'
       ? 'text-[#15803D]'
       : status.tone === 'track'
-      ? 'text-[#0F4C5C]'
+      ? 'text-[#1F513F]'
       : status.tone === 'attention'
       ? 'text-[#B45309]'
-      : 'text-[#6B7280]';
+      : 'text-[#67726B]';
 
   const StatusIcon =
     status.tone === 'complete'
@@ -53,12 +53,12 @@ export function ProgressBar({ completed, total, showLabel = true, compact = fals
         <div className="font-mono text-xs tabular-nums text-[#374151] whitespace-nowrap shrink-0">
           {safeCompleted}/{safeTotal}
           {!compact && (
-            <span className="text-[#6B7280] ml-1.5">({percent}%)</span>
+            <span className="text-[#67726B] ml-1.5">({percent}%)</span>
           )}
         </div>
       </div>
       <div
-        className={`w-full bg-[#E5E7EB] rounded-full overflow-hidden ${compact ? 'h-1.5' : 'h-2'}`}
+        className={`w-full bg-[#ECE7DC] rounded-full overflow-hidden ${compact ? 'h-2' : 'h-2.5'}`}
         role="progressbar"
         aria-valuenow={percent}
         aria-valuemin={0}

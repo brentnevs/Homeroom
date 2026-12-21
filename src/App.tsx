@@ -22,7 +22,7 @@ import {
 import { seedExampleWorkspace } from './lib/sampleData';
 import { ClassRoom, Enrollment, UserProfile, UserRole } from './types';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { AuthView } from './components/AuthView';
+import { AuthView, HomeroomMark } from './components/AuthView';
 import { TeacherClassesHome } from './components/TeacherClassesHome';
 import { TeacherClassDetail } from './components/TeacherClassDetail';
 import { CrossYearProgressView } from './components/CrossYearProgressView';
@@ -206,8 +206,8 @@ function WorkspaceApp() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center">
-        <div className="text-sm text-[#6B7280]">Loading Homeroom...</div>
+      <div className="min-h-screen bg-[#FAF8F3] flex items-center justify-center">
+        <div className="text-sm text-[#67726B]">Loading Homeroom...</div>
       </div>
     );
   }
@@ -229,13 +229,11 @@ function WorkspaceApp() {
       : 'Shared Students';
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] flex">
+    <div className="min-h-screen flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-white border-r border-[#E5E7EB] sticky top-0 h-screen">
-        <div className="h-16 px-6 flex items-center border-b border-[#E5E7EB]">
-          <span className="font-display text-lg font-bold tracking-tight text-[#111827]">
-            Homeroom
-          </span>
+      <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-[#FCFBF7] border-r border-[#E2DDD2] sticky top-0 h-screen">
+        <div className="h-16 px-5 flex items-center border-b border-[#E2DDD2]">
+          <HomeroomMark />
         </div>
 
         <nav className="flex-1 px-3 py-5 space-y-1">
@@ -249,8 +247,8 @@ function WorkspaceApp() {
                 }}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
                   teacherSection === 'classes' && !selectedClassId
-                    ? 'bg-[#EBF3F5] text-[#0F4C5C]'
-                    : 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111827]'
+                    ? 'bg-[#EBF3EE] text-[#1F513F]'
+                    : 'text-[#4A554E] hover:bg-[#F2EEE5] hover:text-[#1C241E]'
                 }`}
               >
                 <BookOpen className="w-4 h-4 shrink-0" />
@@ -265,8 +263,8 @@ function WorkspaceApp() {
                 }}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
                   teacherSection === 'cross_year'
-                    ? 'bg-[#EBF3F5] text-[#0F4C5C]'
-                    : 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111827]'
+                    ? 'bg-[#EBF3EE] text-[#1F513F]'
+                    : 'text-[#4A554E] hover:bg-[#F2EEE5] hover:text-[#1C241E]'
                 }`}
               >
                 <TrendingUp className="w-4 h-4 shrink-0" />
@@ -274,8 +272,8 @@ function WorkspaceApp() {
               </button>
 
               {classes.length > 0 && (
-                <div className="pt-5 mt-5 border-t border-[#E5E7EB]">
-                  <div className="px-3 mb-2 text-xs font-medium text-[#6B7280]">
+                <div className="pt-5 mt-5 border-t border-[#E2DDD2]">
+                  <div className="px-3 mb-2 text-xs font-medium text-[#67726B]">
                     Your classes
                   </div>
                   <div className="space-y-0.5 max-h-64 overflow-y-auto">
@@ -289,12 +287,12 @@ function WorkspaceApp() {
                         }}
                         className={`w-full text-left px-3 py-1.5 rounded-md text-sm transition-colors truncate ${
                           selectedClassId === c.id
-                            ? 'bg-[#EBF3F5] text-[#0F4C5C] font-medium'
-                            : 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111827]'
+                            ? 'bg-[#EBF3EE] text-[#1F513F] font-medium'
+                            : 'text-[#4A554E] hover:bg-[#F2EEE5] hover:text-[#1C241E]'
                         }`}
                       >
                         <span className="block truncate">{c.name}</span>
-                        <span className="block text-[11px] text-[#6B7280] tabular-nums">
+                        <span className="block text-[11px] text-[#67726B] tabular-nums">
                           {c.academicYear}
                         </span>
                       </button>
@@ -306,14 +304,14 @@ function WorkspaceApp() {
           )}
 
           {activeRole === 'student' && (
-            <div className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md bg-[#EBF3F5] text-[#0F4C5C]">
+            <div className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md bg-[#EBF3EE] text-[#1F513F]">
               <GraduationCap className="w-4 h-4 shrink-0" />
               <span>My Classes</span>
             </div>
           )}
 
           {activeRole === 'parent' && (
-            <div className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md bg-[#EBF3F5] text-[#0F4C5C]">
+            <div className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md bg-[#EBF3EE] text-[#1F513F]">
               <Users className="w-4 h-4 shrink-0" />
               <span>Shared Students</span>
             </div>
@@ -321,16 +319,16 @@ function WorkspaceApp() {
         </nav>
 
         {/* Role switcher & account */}
-        <div className="p-4 border-t border-[#E5E7EB] space-y-3">
+        <div className="p-4 border-t border-[#E2DDD2] space-y-3">
           <div>
-            <label htmlFor="role-switch" className="block text-[11px] font-medium text-[#6B7280] mb-1">
+            <label htmlFor="role-switch" className="block text-[11px] font-medium text-[#67726B] mb-1">
               Workspace view
             </label>
             <select
               id="role-switch"
               value={activeRole}
               onChange={(e) => void handleSwitchRole(e.target.value as UserRole)}
-              className="w-full px-2.5 py-1.5 text-xs font-medium bg-[#F8F9FA] border border-[#D1D5DB] rounded-md text-[#111827] focus:border-[#0F4C5C] outline-none"
+              className="w-full px-2.5 py-1.5 text-xs font-medium bg-[#FAF8F3] border border-[#D4CEC0] rounded-md text-[#1C241E] focus:border-[#1F513F] outline-none"
             >
               <option value="teacher">Teacher view</option>
               <option value="student">Student view</option>
@@ -340,15 +338,15 @@ function WorkspaceApp() {
 
           <div className="flex items-center justify-between gap-2 pt-1">
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#111827] truncate">{profile.displayName}</div>
-              <div className="text-[11px] text-[#6B7280] truncate">{profile.email}</div>
+              <div className="text-xs font-semibold text-[#1C241E] truncate">{profile.displayName}</div>
+              <div className="text-[11px] text-[#67726B] truncate">{profile.email}</div>
             </div>
             <button
               type="button"
               onClick={() => void handleSignOut()}
               aria-label="Sign out"
               title="Sign out"
-              className="p-1.5 text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] rounded-md shrink-0"
+              className="p-1.5 text-[#67726B] hover:text-[#1C241E] hover:bg-[#F2EEE5] rounded-md shrink-0"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -360,17 +358,17 @@ function WorkspaceApp() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#111827]/40"
+            className="fixed inset-0 bg-[#1C241E]/40"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-72 max-w-[82vw] bg-white h-full border-r border-[#E5E7EB] flex flex-col">
-            <div className="h-14 px-5 flex items-center justify-between border-b border-[#E5E7EB]">
-              <span className="font-display text-lg font-bold text-[#111827]">Homeroom</span>
+          <div className="relative w-72 max-w-[82vw] bg-[#FCFBF7] h-full border-r border-[#E2DDD2] flex flex-col">
+            <div className="h-14 px-5 flex items-center justify-between border-b border-[#E2DDD2]">
+              <HomeroomMark />
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close menu"
-                className="p-1.5 text-[#4B5563]"
+                className="p-1.5 text-[#4A554E]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -385,7 +383,7 @@ function WorkspaceApp() {
                       setSelectedClassId(null);
                       setMobileMenuOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 text-sm font-medium rounded-md text-[#111827] hover:bg-[#F3F4F6]"
+                    className="w-full text-left px-3 py-2 text-sm font-medium rounded-md text-[#1C241E] hover:bg-[#F2EEE5]"
                   >
                     Classes
                   </button>
@@ -396,18 +394,18 @@ function WorkspaceApp() {
                       setSelectedClassId(null);
                       setMobileMenuOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 text-sm font-medium rounded-md text-[#111827] hover:bg-[#F3F4F6]"
+                    className="w-full text-left px-3 py-2 text-sm font-medium rounded-md text-[#1C241E] hover:bg-[#F2EEE5]"
                   >
                     Cross-Year Progress
                   </button>
                 </>
               )}
-              <div className="pt-4 border-t border-[#E5E7EB]">
-                <label className="block text-xs text-[#6B7280] mb-1">Workspace view</label>
+              <div className="pt-4 border-t border-[#E2DDD2]">
+                <label className="block text-xs text-[#67726B] mb-1">Workspace view</label>
                 <select
                   value={activeRole}
                   onChange={(e) => void handleSwitchRole(e.target.value as UserRole)}
-                  className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#D4CEC0] rounded-md"
                 >
                   <option value="teacher">Teacher view</option>
                   <option value="student">Student view</option>
@@ -415,10 +413,10 @@ function WorkspaceApp() {
                 </select>
               </div>
             </div>
-            <div className="p-4 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
+            <div className="p-4 border-t border-[#E2DDD2] flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-xs font-semibold truncate">{profile.displayName}</div>
-                <div className="text-[11px] text-[#6B7280] truncate">{profile.email}</div>
+                <div className="text-[11px] text-[#67726B] truncate">{profile.email}</div>
               </div>
               <button
                 type="button"
@@ -434,17 +432,17 @@ function WorkspaceApp() {
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-white border-b border-[#E5E7EB] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <header className="h-16 bg-[#FCFBF7]/95 backdrop-blur-[2px] border-b border-[#E2DDD2] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden p-1.5 text-[#4B5563] hover:text-[#111827] rounded-md"
+              className="lg:hidden p-1.5 text-[#4A554E] hover:text-[#1C241E] rounded-md"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="text-sm font-medium text-[#4B5563] truncate">
+            <div className="text-sm font-medium text-[#4A554E] truncate">
               {breadcrumb}
             </div>
           </div>
@@ -453,7 +451,7 @@ function WorkspaceApp() {
             <button
               type="button"
               onClick={() => setShowCreateClass(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0F4C5C] rounded-md hover:bg-[#0B3A47] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#1F513F] rounded-md hover:bg-[#163B2E] transition-colors whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               New class
