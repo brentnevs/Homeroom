@@ -104,9 +104,9 @@ export async function seedExampleWorkspace(
         name: 'Maya Lin',
         parent: 'david.lin@family.org',
         classes: [
-          { id: c1Id, name: 'Algebra II', subject: 'Mathematics', year: '2026-2027', term: 'Fall', section: 'Period 2', banner: 'math', code: c1Code, done: 2, total: 2, read: 1, avg: 95 },
-          { id: c2Id, name: 'Biology Foundations', subject: 'Science', year: '2026-2027', term: 'Fall', section: 'Period 4', banner: 'science', code: c2Code, done: 1, total: 1, read: 1, avg: 92 },
-          { id: c3Id, name: 'Geometry & Proofs', subject: 'Mathematics', year: '2025-2026', term: 'Full Year', section: 'Period 1', banner: 'math', code: c3Code, done: 2, total: 2, read: 1, avg: 90 },
+          { id: c1Id, name: 'Algebra II', subject: 'Mathematics', year: '2026-2027', term: 'Fall', section: 'Period 2', banner: 'math', code: c1Code, done: 2, total: 2, read: 1, avg: 95, timeSecs: 2520 },
+          { id: c2Id, name: 'Biology Foundations', subject: 'Science', year: '2026-2027', term: 'Fall', section: 'Period 4', banner: 'science', code: c2Code, done: 1, total: 1, read: 1, avg: 92, timeSecs: 1380 },
+          { id: c3Id, name: 'Geometry & Proofs', subject: 'Mathematics', year: '2025-2026', term: 'Full Year', section: 'Period 1', banner: 'math', code: c3Code, done: 2, total: 2, read: 1, avg: 90, timeSecs: 2940 },
         ],
       },
       {
@@ -114,9 +114,9 @@ export async function seedExampleWorkspace(
         name: 'Alex Rivera',
         parent: 'sofia.rivera@family.org',
         classes: [
-          { id: c1Id, name: 'Algebra II', subject: 'Mathematics', year: '2026-2027', term: 'Fall', section: 'Period 2', banner: 'math', code: c1Code, done: 1, total: 2, read: 1, avg: 78 },
-          { id: c2Id, name: 'Biology Foundations', subject: 'Science', year: '2026-2027', term: 'Fall', section: 'Period 4', banner: 'science', code: c2Code, done: 0, total: 1, read: 0, avg: 0 },
-          { id: c3Id, name: 'Geometry & Proofs', subject: 'Mathematics', year: '2025-2026', term: 'Full Year', section: 'Period 1', banner: 'math', code: c3Code, done: 1, total: 2, read: 0, avg: 74 },
+          { id: c1Id, name: 'Algebra II', subject: 'Mathematics', year: '2026-2027', term: 'Fall', section: 'Period 2', banner: 'math', code: c1Code, done: 1, total: 2, read: 1, avg: 78, timeSecs: 1620 },
+          { id: c2Id, name: 'Biology Foundations', subject: 'Science', year: '2026-2027', term: 'Fall', section: 'Period 4', banner: 'science', code: c2Code, done: 0, total: 1, read: 0, avg: 0, timeSecs: 0 },
+          { id: c3Id, name: 'Geometry & Proofs', subject: 'Mathematics', year: '2025-2026', term: 'Full Year', section: 'Period 1', banner: 'math', code: c3Code, done: 1, total: 2, read: 0, avg: 74, timeSecs: 1140 },
         ],
       },
       {
@@ -124,7 +124,7 @@ export async function seedExampleWorkspace(
         name: 'Jordan Patel',
         parent: 'neha.patel@family.org',
         classes: [
-          { id: c1Id, name: 'Algebra II', subject: 'Mathematics', year: '2026-2027', term: 'Fall', section: 'Period 2', banner: 'math', code: c1Code, done: 2, total: 2, read: 1, avg: 88 },
+          { id: c1Id, name: 'Algebra II', subject: 'Mathematics', year: '2026-2027', term: 'Fall', section: 'Period 2', banner: 'math', code: c1Code, done: 2, total: 2, read: 1, avg: 88, timeSecs: 2100 },
         ],
       },
     ];
@@ -158,6 +158,7 @@ export async function seedExampleWorkspace(
           totalAssignments: cl.total,
           readingCompletedCount: cl.read,
           averageScore: cl.avg,
+          totalTimeSpentSeconds: cl.timeSecs,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });

@@ -7,6 +7,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { UserRole } from '../types';
+import { GoogleLogoIcon } from './GoogleClassroomModal';
 
 interface AuthViewProps {
   onSignIn: (role: UserRole) => Promise<void>;
@@ -116,12 +117,13 @@ export function AuthView({ onSignIn, error, loading }: AuthViewProps) {
                 onClick={() => void onSignIn(selectedRole)}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 text-sm font-semibold text-[#1C241E] bg-[#FDE68A] rounded-lg hover:bg-[#FCD34D] transition-colors disabled:opacity-60 whitespace-nowrap"
               >
+                <GoogleLogoIcon className="w-4 h-4 shrink-0" />
                 <span>
                   {loading
                     ? 'Connecting account...'
                     : `Continue as ${selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)} with Google`}
                 </span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
 
               <p className="mt-3 text-xs text-[#D1E0D7]">

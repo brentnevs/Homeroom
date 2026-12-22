@@ -127,3 +127,18 @@ export function completionLabel(rate: number, totalAssignments: number): {
   if (rate > 0) return { text: 'Needs attention', tone: 'attention' };
   return { text: 'Not started', tone: 'attention' };
 }
+
+export function formatDuration(seconds: number | undefined | null, compact = false): string {
+  const total = Math.max(0, Math.round(seconds || 0));
+  if (total === 0) return '—';
+  if (total < 60) return `${total}s`;
+  const hours = Math.floor(total / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  if (hours > 0) {
+    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+  }
+  if (compact || secs === 0) return `${mins}m`;
+  return `${mins}m ${secs}s`;
+}
+

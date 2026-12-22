@@ -4,6 +4,7 @@ import {
   BookOpen,
   Check,
   Copy,
+  Download,
   Edit3,
   Plus,
   Trash2,
@@ -23,11 +24,13 @@ import {
   linkParentEmail,
   removeEnrollment,
 } from '../lib/store';
-import { formatShortDate } from '../lib/validation';
+import { formatDuration, formatShortDate } from '../lib/validation';
 import { ProgressBar } from './ProgressBar';
 import { ClassBanner } from './ClassBanner';
 import { AssignmentComposerModal } from './AssignmentComposerModal';
 import { SubmissionReviewModal } from './SubmissionReviewModal';
+import { GoogleClassroomModal, GoogleLogoIcon } from './GoogleClassroomModal';
+import { exportAssignmentReportCsv, exportClassGradebookCsv } from '../lib/csvExport';
 
 interface TeacherClassDetailProps {
   classRoom: ClassRoom;
@@ -66,6 +69,11 @@ export function TeacherClassDetail({
     assignment: Assignment;
     submission: Submission;
     enrollment?: Enrollment;
+  } | null>(null);
+  const [publishTarget, setPublishTarget] = useState<Assignment | null>(null);
+  const [publishNotice, setPublishNotice] = useState<{
+    message: string;
+    link?: string;
   } | null>(null);
 
   // Invite student form
@@ -114,11 +122,18 @@ export function TeacherClassDetail({
   );
 
   const studentStats = useMemo(() => {
-    const map = new Map<string, { completed: number; readingDone: number; avg: number; subs: Submission[] }>();
+    const map = new Map<
+      string,
+      { completed: number; readingDone: number; avg: number; totalTime: number; subs: Submission[] }
+    >();
     enrollments.forEach((e) => {
       const subs = submissions.filter((s) => s.studentEmail === e.studentEmail);
       const done = subs.filter((s) => s.status === 'submitted' || s.status === 'graded');
       const readings = subs.filter((s) => s.readingCompleted).length;
+      const totalTime =
+        subs.length > 0
+          ? subs.reduce((sum, s) => sum + (s.timeSpentSeconds || 0), 0)
+          : e.totalTimeSpentSeconds || 0;
       const avg =
         done.length > 0
           ? Math.round(done.reduce((sum, s) => sum + (s.percentScore || 0), 0) / done.length)
@@ -127,6 +142,7 @@ export function TeacherClassDetail({
         completed: subs.length > 0 ? done.length : e.completedCount || 0,
         readingDone: subs.length > 0 ? readings : e.readingCompletedCount || 0,
         avg,
+        totalTime,
         subs,
       });
     });
@@ -315,6 +331,32 @@ export function TeacherClassDetail({
         </div>
       )}
 
+      {publishNotice && (
+        <div className="p-3 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] text-sm text-[#15803D] flex flex-wrap items-center justify-between gap-3">
+          <span>{publishNotice.message}</span>
+          <div className="flex items-center gap-3">
+            {publishNotice.link && (
+              <a
+                href={publishNotice.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#15803D] hover:underline whitespace-nowrap"
+              >
+                Open in Google Classroom
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => setPublishNotice(null)}
+              className="text-xs font-medium text-[#15803D] hover:underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <div className="h-56 bg-white border border-[#E2DDD2] rounded-xl animate-pulse" />
       ) : tab === 'assignments' ? (
@@ -331,17 +373,42 @@ export function TeacherClassDetail({
                   Back to assignments
                 </button>
                 {isOwner && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingAssignment(selectedAssignment);
-                      setShowComposer(true);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1F513F] border border-[#1F513F]/30 rounded-md hover:bg-[#EBF3EE]"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    Edit assignment
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        exportAssignmentReportCsv(
+                          classRoom,
+                          selectedAssignment,
+                          enrollments,
+                          submissions
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1C241E] bg-white border border-[#D4CEC0] rounded-md hover:bg-[#FAF8F3] whitespace-nowrap"
+                    >
+                      <Download className="w-3.5 h-3.5 text-[#1F513F]" />
+                      Export CSV
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPublishTarget(selectedAssignment)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1C241E] bg-white border border-[#D4CEC0] rounded-md hover:bg-[#FAF8F3] whitespace-nowrap"
+                    >
+                      <GoogleLogoIcon className="w-3.5 h-3.5 shrink-0" />
+                      Post to Classroom
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingAssignment(selectedAssignment);
+                        setShowComposer(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1F513F] border border-[#1F513F]/30 rounded-md hover:bg-[#EBF3EE] whitespace-nowrap"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      Edit assignment
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -350,6 +417,15 @@ export function TeacherClassDetail({
                   <div className="text-xs text-[#67726B] tabular-nums">
                     Due {formatShortDate(selectedAssignment.dueDate)} · {selectedAssignment.pointsPossible} pts · {selectedAssignment.questions.length} prompts
                     {selectedAssignment.hasReading ? ' · Includes textbook reading' : ''}
+                    {(() => {
+                      const timed = submissions.filter(
+                        (s) => s.assignmentId === selectedAssignment.id && (s.timeSpentSeconds || 0) > 0
+                      );
+                      if (timed.length === 0) return null;
+                      const avgSecs =
+                        timed.reduce((sum, s) => sum + (s.timeSpentSeconds || 0), 0) / timed.length;
+                      return ` · Avg time ${formatDuration(avgSecs, true)}`;
+                    })()}
                   </div>
                   <h2 className="font-display text-xl font-semibold text-[#1C241E] mt-1">
                     {selectedAssignment.title}
@@ -395,8 +471,9 @@ export function TeacherClassDetail({
               {/* Submissions table for this assignment */}
               <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden divide-y divide-[#E2DDD2]">
                 <div className="px-5 py-3 bg-[#FAF8F3] text-xs font-medium text-[#67726B] grid grid-cols-12 gap-4">
-                  <div className="col-span-5">Student</div>
-                  <div className="col-span-3">Status</div>
+                  <div className="col-span-4">Student</div>
+                  <div className="col-span-2">Status</div>
+                  <div className="col-span-2 text-right">Time</div>
                   <div className="col-span-2 text-right">Score</div>
                   <div className="col-span-2 text-right">Action</div>
                 </div>
@@ -411,11 +488,11 @@ export function TeacherClassDetail({
                     );
                     return (
                       <div key={enr.id} className="px-5 py-3.5 grid grid-cols-12 gap-4 items-center text-sm">
-                        <div className="col-span-5 min-w-0">
+                        <div className="col-span-4 min-w-0">
                           <div className="font-medium text-[#1C241E] truncate">{enr.studentName}</div>
                           <div className="text-xs text-[#67726B] truncate">{enr.studentEmail}</div>
                         </div>
-                        <div className="col-span-3 text-xs">
+                        <div className="col-span-2 text-xs">
                           {sub ? (
                             <span
                               className={
@@ -436,6 +513,9 @@ export function TeacherClassDetail({
                           ) : (
                             <span className="text-[#67726B]">Not started</span>
                           )}
+                        </div>
+                        <div className="col-span-2 text-right font-mono text-xs tabular-nums text-[#4A554E]">
+                          {sub ? formatDuration(sub.timeSpentSeconds, true) : '—'}
                         </div>
                         <div className="col-span-2 text-right font-mono text-xs tabular-nums text-[#1C241E]">
                           {sub ? `${sub.scoreEarned}/${sub.pointsPossible} (${sub.percentScore}%)` : '—'}
@@ -494,6 +574,13 @@ export function TeacherClassDetail({
                     s.assignmentId === asg.id &&
                     (s.status === 'submitted' || s.status === 'graded')
                 ).length;
+                const timedSubs = submissions.filter(
+                  (s) => s.assignmentId === asg.id && (s.timeSpentSeconds || 0) > 0
+                );
+                const avgSecs =
+                  timedSubs.length > 0
+                    ? timedSubs.reduce((sum, s) => sum + (s.timeSpentSeconds || 0), 0) / timedSubs.length
+                    : 0;
                 return (
                   <div
                     key={asg.id}
@@ -514,6 +601,7 @@ export function TeacherClassDetail({
                           : 'Homework'}
                         <span className="mx-1.5" aria-hidden="true">·</span>
                         {asg.pointsPossible} pts
+                        {avgSecs > 0 ? ` · avg ${formatDuration(avgSecs, true)}` : ''}
                         {asg.status === 'draft' ? ' · Draft' : ''}
                       </div>
                       <h3 className="text-base font-semibold text-[#1C241E] mt-0.5 truncate hover:text-[#1F513F]">
@@ -532,6 +620,15 @@ export function TeacherClassDetail({
                       </div>
                       {isOwner && (
                         <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setPublishTarget(asg)}
+                            aria-label={`Post ${asg.title} to Google Classroom`}
+                            title="Post to Google Classroom"
+                            className="p-1.5 text-[#67726B] hover:text-[#1C241E] rounded"
+                          >
+                            <GoogleLogoIcon className="w-3.5 h-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => {
@@ -619,6 +716,22 @@ export function TeacherClassDetail({
           )}
 
           {/* Student roster with completion bars */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-xs font-medium text-[#67726B] tabular-nums">
+              {enrollments.length} {enrollments.length === 1 ? 'student' : 'students'} enrolled
+            </div>
+            <button
+              type="button"
+              disabled={enrollments.length === 0}
+              onClick={() =>
+                exportClassGradebookCsv(classRoom, enrollments, assignments, submissions)
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1C241E] bg-white border border-[#D4CEC0] rounded-md hover:bg-[#FAF8F3] transition-colors disabled:opacity-50 whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5 text-[#1F513F]" />
+              Export gradebook CSV
+            </button>
+          </div>
           <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden divide-y divide-[#E2DDD2]">
             <div className="hidden lg:grid lg:grid-cols-12 gap-4 px-5 py-3 bg-[#FAF8F3] text-xs font-medium text-[#67726B]">
               <div className="col-span-4">Student &amp; parents</div>
@@ -638,6 +751,7 @@ export function TeacherClassDetail({
                   completed: enr.completedCount || 0,
                   readingDone: enr.readingCompletedCount || 0,
                   avg: enr.averageScore || 0,
+                  totalTime: enr.totalTimeSpentSeconds || 0,
                   subs: [],
                 };
                 const totalAsg = publishedCount || enr.totalAssignments || 0;
@@ -707,6 +821,7 @@ export function TeacherClassDetail({
                       {st.completed > 0 ? `${st.avg}%` : '—'}
                       <span className="block text-[11px] font-sans text-[#67726B]">
                         {st.readingDone} readings
+                        {st.totalTime > 0 ? ` · ${formatDuration(st.totalTime, true)}` : ''}
                       </span>
                     </div>
 
@@ -852,6 +967,24 @@ export function TeacherClassDetail({
           onClose={() => setReviewSubmission(null)}
           onGraded={(updated) => {
             setSubmissions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+          }}
+        />
+      )}
+
+      {publishTarget && (
+        <GoogleClassroomModal
+          mode="publish"
+          teacherUid={currentUid}
+          teacherName={classRoom.teacherName}
+          teacherEmail={currentEmail}
+          assignmentToPublish={publishTarget}
+          onClose={() => setPublishTarget(null)}
+          onPublished={(courseName, externalLink) => {
+            setPublishNotice({
+              message: `Posted "${publishTarget.title}" to ${courseName} in Google Classroom.`,
+              link: externalLink,
+            });
+            setPublishTarget(null);
           }}
         />
       )}

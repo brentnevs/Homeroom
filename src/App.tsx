@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
+  BarChart3,
   BookOpen,
   GraduationCap,
   LogOut,
@@ -10,7 +11,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { auth, googleProvider } from './lib/firebase';
+import { auth, clearClassroomToken, googleProvider } from './lib/firebase';
 import {
   ensureUserProfile,
   fetchAllTeacherEnrollments,
@@ -28,8 +29,10 @@ import { TeacherClassDetail } from './components/TeacherClassDetail';
 import { CrossYearProgressView } from './components/CrossYearProgressView';
 import { CreateClassModal } from './components/CreateClassModal';
 import { StudentAndParentHome } from './components/StudentAndParentHome';
+import { GoogleClassroomModal, GoogleLogoIcon } from './components/GoogleClassroomModal';
+import { TeacherReportsView } from './components/TeacherReportsView';
 
-type TeacherSection = 'classes' | 'cross_year';
+type TeacherSection = 'classes' | 'cross_year' | 'reports';
 
 function WorkspaceApp() {
   const [authReady, setAuthReady] = useState(false);
@@ -45,6 +48,7 @@ function WorkspaceApp() {
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [crossYearSeedEmail, setCrossYearSeedEmail] = useState('');
   const [showCreateClass, setShowCreateClass] = useState(false);
+  const [showClassroomImport, setShowClassroomImport] = useState(false);
 
   // Teacher data
   const [classes, setClasses] = useState<ClassRoom[]>([]);
@@ -182,6 +186,7 @@ function WorkspaceApp() {
 
   async function handleSignOut() {
     setMobileMenuOpen(false);
+    clearClassroomToken();
     await signOut(auth);
     setClasses([]);
     setTeacherEnrollments([]);
@@ -223,6 +228,8 @@ function WorkspaceApp() {
         ? `Classes / ${activeClass.name}`
         : teacherSection === 'cross_year'
         ? 'Cross-Year Progress'
+        : teacherSection === 'reports'
+        ? 'Reports'
         : 'Classes'
       : activeRole === 'student'
       ? 'My Classes'
@@ -231,7 +238,7 @@ function WorkspaceApp() {
   return (
     <div className="min-h-screen flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-[#FCFBF7] border-r border-[#E2DDD2] sticky top-0 h-screen">
+      <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-[#FCFBF7] border-r border-[#E2DDD2] sticky top-0 h-screen print:hidden">
         <div className="h-16 px-5 flex items-center border-b border-[#E2DDD2]">
           <HomeroomMark />
         </div>
@@ -269,6 +276,29 @@ function WorkspaceApp() {
               >
                 <TrendingUp className="w-4 h-4 shrink-0" />
                 <span>Cross-Year Progress</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTeacherSection('reports');
+                  setSelectedClassId(null);
+                }}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
+                  teacherSection === 'reports'
+                    ? 'bg-[#EBF3EE] text-[#1F513F]'
+                    : 'text-[#4A554E] hover:bg-[#F2EEE5] hover:text-[#1C241E]'
+                }`}
+              >
+                <BarChart3 className="w-4 h-4 shrink-0" />
+                <span>Reports</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowClassroomImport(true)}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap text-[#4A554E] hover:bg-[#F2EEE5] hover:text-[#1C241E]"
+              >
+                <GoogleLogoIcon className="w-4 h-4 shrink-0" />
+                <span>Google Classroom</span>
               </button>
 
               {classes.length > 0 && (
@@ -398,6 +428,28 @@ function WorkspaceApp() {
                   >
                     Cross-Year Progress
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTeacherSection('reports');
+                      setSelectedClassId(null);
+                      setMobileMenuOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-2 text-sm font-medium rounded-md text-[#1C241E] hover:bg-[#F2EEE5]"
+                  >
+                    Reports
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setShowClassroomImport(true);
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md text-[#1C241E] hover:bg-[#F2EEE5]"
+                  >
+                    <GoogleLogoIcon className="w-4 h-4 shrink-0" />
+                    <span>Google Classroom</span>
+                  </button>
                 </>
               )}
               <div className="pt-4 border-t border-[#E2DDD2]">
@@ -432,7 +484,7 @@ function WorkspaceApp() {
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-[#FCFBF7]/95 backdrop-blur-[2px] border-b border-[#E2DDD2] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <header className="h-16 bg-[#FCFBF7]/95 backdrop-blur-[2px] border-b border-[#E2DDD2] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -502,6 +554,21 @@ function WorkspaceApp() {
                   setTeacherSection('classes');
                 }}
               />
+            ) : teacherSection === 'reports' ? (
+              <TeacherReportsView
+                classes={classes}
+                enrollments={teacherEnrollments}
+                loading={loadingTeacher}
+                onOpenClass={(classId) => {
+                  setSelectedClassId(classId);
+                  setTeacherSection('classes');
+                }}
+                onInspectStudent={(studentEmail) => {
+                  setCrossYearSeedEmail(studentEmail);
+                  setSelectedClassId(null);
+                  setTeacherSection('cross_year');
+                }}
+              />
             ) : (
               <TeacherClassesHome
                 classes={classes}
@@ -509,6 +576,7 @@ function WorkspaceApp() {
                 loading={loadingTeacher}
                 seeding={seeding}
                 onCreateClass={() => setShowCreateClass(true)}
+                onOpenClassroomImport={() => setShowClassroomImport(true)}
                 onOpenClass={(room) => setSelectedClassId(room.id)}
                 onLoadSample={() => void handleLoadSample()}
               />
@@ -558,6 +626,21 @@ function WorkspaceApp() {
             setClasses((prev) => [room, ...prev]);
             setShowCreateClass(false);
             setSelectedClassId(room.id);
+          }}
+        />
+      )}
+
+      {showClassroomImport && (
+        <GoogleClassroomModal
+          mode="import"
+          teacherUid={firebaseUser.uid}
+          teacherName={profile.displayName}
+          teacherEmail={profile.email}
+          existingClasses={classes}
+          onClose={() => setShowClassroomImport(false)}
+          onImported={(room) => {
+            setClasses((prev) => [room, ...prev.filter((c) => c.id !== room.id)]);
+            void loadTeacherData(firebaseUser.uid, profile.email);
           }}
         />
       )}

@@ -3,6 +3,7 @@ import { Plus, Copy, Check, Search, BookOpen, Layers } from 'lucide-react';
 import { ClassRoom, Enrollment } from '../types';
 import { ClassBanner } from './ClassBanner';
 import { ProgressBar } from './ProgressBar';
+import { GoogleLogoIcon } from './GoogleClassroomModal';
 
 interface TeacherClassesHomeProps {
   classes: ClassRoom[];
@@ -10,6 +11,7 @@ interface TeacherClassesHomeProps {
   loading: boolean;
   seeding: boolean;
   onCreateClass: () => void;
+  onOpenClassroomImport: () => void;
   onOpenClass: (room: ClassRoom) => void;
   onLoadSample: () => void;
 }
@@ -20,6 +22,7 @@ export function TeacherClassesHome({
   loading,
   seeding,
   onCreateClass,
+  onOpenClassroomImport,
   onOpenClass,
   onLoadSample,
 }: TeacherClassesHomeProps) {
@@ -90,14 +93,24 @@ export function TeacherClassesHome({
             {classes.length} {classes.length === 1 ? 'class' : 'classes'} across {years.length || 1} academic {years.length === 1 ? 'year' : 'years'}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onCreateClass}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1F513F] rounded-md hover:bg-[#163B2E] transition-colors whitespace-nowrap shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          Add class
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onOpenClassroomImport}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-[#1C241E] bg-white border border-[#D4CEC0] rounded-md hover:bg-[#FAF8F3] transition-colors whitespace-nowrap shrink-0"
+          >
+            <GoogleLogoIcon className="w-4 h-4 shrink-0" />
+            Google Classroom
+          </button>
+          <button
+            type="button"
+            onClick={onCreateClass}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1F513F] rounded-md hover:bg-[#163B2E] transition-colors whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            Add class
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -151,7 +164,7 @@ export function TeacherClassesHome({
           <p className="text-sm text-[#4A554E] mt-2 max-w-md mx-auto leading-relaxed">
             Set up a class to generate a join code, invite students and parents by email, post homework and textbook readings, and track completion over time.
           </p>
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={onCreateClass}
@@ -159,6 +172,14 @@ export function TeacherClassesHome({
             >
               <Plus className="w-4 h-4" />
               Add class
+            </button>
+            <button
+              type="button"
+              onClick={onOpenClassroomImport}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#1C241E] border border-[#D4CEC0] bg-white rounded-md hover:bg-[#FAF8F3] transition-colors whitespace-nowrap"
+            >
+              <GoogleLogoIcon className="w-4 h-4 shrink-0" />
+              Import from Google Classroom
             </button>
             <button
               type="button"

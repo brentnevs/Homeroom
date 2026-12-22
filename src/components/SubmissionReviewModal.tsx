@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, AlertCircle, BookOpen, ImageIcon, X } from 'lucide-react';
 import { Assignment, Enrollment, Submission, SubmissionPhoto } from '../types';
 import { fetchSubmissionPhoto, gradeSubmission } from '../lib/store';
+import { formatDuration } from '../lib/validation';
 
 interface SubmissionReviewModalProps {
   assignment: Assignment;
@@ -91,6 +92,9 @@ export function SubmissionReviewModal({
             </h2>
             <p className="text-xs text-[#67726B] mt-0.5 tabular-nums">
               {submission.studentEmail} · {submission.status.replace('_', ' ')} · {submission.scoreEarned}/{submission.pointsPossible} pts ({submission.percentScore}%)
+              {(submission.timeSpentSeconds || 0) > 0
+                ? ` · Time spent ${formatDuration(submission.timeSpentSeconds)}`
+                : ''}
             </p>
           </div>
           <button

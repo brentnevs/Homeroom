@@ -358,6 +358,10 @@
         "averageScore": {
           "type": "number"
         },
+        "totalTimeSpentSeconds": {
+          "type": "number",
+          "description": "Cumulative seconds spent on homework in this class (0 to 360000)."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -587,6 +591,10 @@
         "teacherFeedback": {
           "type": "string",
           "maxLength": 1500
+        },
+        "timeSpentSeconds": {
+          "type": "number",
+          "description": "Active seconds spent working on this assignment (0 to 86400)."
         },
         "createdAt": {
           "type": "string",

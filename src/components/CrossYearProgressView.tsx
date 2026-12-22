@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Search, Users } from 'lucide-react';
 import { ClassRoom, Enrollment } from '../types';
 import { ProgressBar } from './ProgressBar';
+import { formatDuration } from '../lib/validation';
 
 interface CrossYearProgressViewProps {
   enrollments: Enrollment[];
@@ -20,6 +21,7 @@ interface StudentAggregate {
   completedTotal: number;
   assignmentsTotal: number;
   readingsTotal: number;
+  timeSpentTotal: number;
   avgScore: number;
 }
 
@@ -64,6 +66,7 @@ export function CrossYearProgressView({
       const completedTotal = sorted.reduce((sum, e) => sum + (e.completedCount || 0), 0);
       const assignmentsTotal = sorted.reduce((sum, e) => sum + (e.totalAssignments || 0), 0);
       const readingsTotal = sorted.reduce((sum, e) => sum + (e.readingCompletedCount || 0), 0);
+      const timeSpentTotal = sorted.reduce((sum, e) => sum + (e.totalTimeSpentSeconds || 0), 0);
       const scored = sorted.filter((e) => e.completedCount > 0);
       const avgScore =
         scored.length > 0
@@ -84,6 +87,7 @@ export function CrossYearProgressView({
         completedTotal,
         assignmentsTotal,
         readingsTotal,
+        timeSpentTotal,
         avgScore,
       });
     });
@@ -210,6 +214,7 @@ export function CrossYearProgressView({
                     {s.completedTotal > 0 ? `${s.avgScore}%` : '—'}
                     <span className="block text-[11px] font-sans text-[#67726B]">
                       {s.readingsTotal} {s.readingsTotal === 1 ? 'reading' : 'readings'}
+                      {s.timeSpentTotal > 0 ? ` · ${formatDuration(s.timeSpentTotal, true)}` : ''}
                     </span>
                   </div>
                 </button>
@@ -256,6 +261,11 @@ export function CrossYearProgressView({
                             </div>
                             <div className="sm:col-span-2 sm:text-right font-mono text-xs tabular-nums text-[#374151]">
                               {enr.completedCount > 0 ? `${enr.averageScore}% avg` : 'Pending'}
+                              {(enr.totalTimeSpentSeconds || 0) > 0 && (
+                                <span className="block text-[11px] font-sans text-[#67726B]">
+                                  {formatDuration(enr.totalTimeSpentSeconds, true)}
+                                </span>
+                              )}
                             </div>
                           </div>
                         );

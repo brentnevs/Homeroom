@@ -888,6 +888,7 @@ export async function saveStudentSubmission(
     scoreEarned: number;
     pointsPossible: number;
     percentScore: number;
+    timeSpentSeconds: number;
   },
   existingSubmission: Submission | null,
   allAssignmentsCount: number,
@@ -909,6 +910,7 @@ export async function saveStudentSubmission(
   }));
 
   const cleanPhotoIds = payload.photoIds.slice(0, 5);
+  const cleanTimeSpent = Math.round(clampNum(payload.timeSpentSeconds || 0, 0, 86400));
 
   try {
     if (existingSubmission) {
@@ -922,6 +924,7 @@ export async function saveStudentSubmission(
         photoIds: cleanPhotoIds,
         scoreEarned: clampNum(payload.scoreEarned, 0, 1000),
         percentScore: clampNum(payload.percentScore, 0, 100),
+        timeSpentSeconds: cleanTimeSpent,
         updatedAt: serverTimestamp(),
       });
     } else {
@@ -943,6 +946,7 @@ export async function saveStudentSubmission(
         pointsPossible: clampNum(payload.pointsPossible, 0, 1000),
         percentScore: clampNum(payload.percentScore, 0, 100),
         teacherFeedback: '',
+        timeSpentSeconds: cleanTimeSpent,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -956,10 +960,12 @@ export async function saveStudentSubmission(
         status: payload.status,
         readingCompleted: payload.readingCompleted,
         percentScore: payload.percentScore,
+        timeSpentSeconds: cleanTimeSpent,
       },
     ];
     const completed = merged.filter((s) => s.status === 'submitted' || s.status === 'graded');
     const readingsDone = merged.filter((s) => s.readingCompleted).length;
+    const totalTime = merged.reduce((sum, s) => sum + (s.timeSpentSeconds || 0), 0);
     const avg =
       completed.length > 0
         ? Math.round(completed.reduce((sum, s) => sum + (s.percentScore || 0), 0) / completed.length)
@@ -969,6 +975,7 @@ export async function saveStudentSubmission(
       completedCount: clampNum(completed.length, 0, Math.max(allAssignmentsCount, 500)),
       readingCompletedCount: clampNum(readingsDone, 0, 500),
       averageScore: clampNum(avg, 0, 100),
+      totalTimeSpentSeconds: Math.round(clampNum(totalTime, 0, 360000)),
       updatedAt: serverTimestamp(),
     });
 
@@ -990,6 +997,7 @@ export async function saveStudentSubmission(
       pointsPossible: clampNum(payload.pointsPossible, 0, 1000),
       percentScore: clampNum(payload.percentScore, 0, 100),
       teacherFeedback: existingSubmission?.teacherFeedback || '',
+      timeSpentSeconds: cleanTimeSpent,
     };
   } catch (err) {
     handleFirestoreError(err, existingSubmission ? OperationType.UPDATE : OperationType.CREATE, path);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -72,6 +72,73 @@ export function StudentAssignmentView({
   const [error, setError] = useState('');
 
   const isLocked = readOnly || existingSubmission?.status === 'graded';
+  const timerStorageKey = `homeroom_timer_${enrollment.classId}_${assignment.id}_${emailKey(enrollment.studentEmail)}`;
+
+  const elapsedRef = useRef<number>((() => {
+    const saved = existingSubmission?.timeSpentSeconds || 0;
+    if (isLocked) return saved;
+    try {
+      const localRaw = window.localStorage.getItem(timerStorageKey);
+      const localVal = localRaw ? Number(localRaw) : 0;
+      if (Number.isFinite(localVal) && localVal > saved && localVal <= 86400) {
+        return Math.floor(localVal);
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return saved;
+  })());
+  const lastActivityRef = useRef(Date.now());
+
+  // Silent active homework timer: records time for teachers only, pauses when tab is hidden or idle for 3 minutes.
+  useEffect(() => {
+    if (isLocked) return;
+
+    const IDLE_LIMIT_MS = 3 * 60 * 1000;
+    const markActive = () => {
+      lastActivityRef.current = Date.now();
+    };
+
+    const events: (keyof WindowEventMap)[] = [
+      'pointerdown',
+      'keydown',
+      'scroll',
+      'touchstart',
+    ];
+    events.forEach((evt) => window.addEventListener(evt, markActive, { passive: true }));
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        lastActivityRef.current = Date.now();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    const interval = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastActivityRef.current > IDLE_LIMIT_MS) return;
+      const next = Math.min(86400, elapsedRef.current + 1);
+      elapsedRef.current = next;
+      if (next % 10 === 0) {
+        try {
+          window.localStorage.setItem(timerStorageKey, String(next));
+        } catch {
+          // ignore storage errors
+        }
+      }
+    }, 1000);
+
+    return () => {
+      window.clearInterval(interval);
+      events.forEach((evt) => window.removeEventListener(evt, markActive));
+      document.removeEventListener('visibilitychange', handleVisibility);
+      try {
+        window.localStorage.setItem(timerStorageKey, String(elapsedRef.current));
+      } catch {
+        // ignore storage errors
+      }
+    };
+  }, [isLocked, timerStorageKey]);
 
   // Load any previously uploaded photos
   useEffect(() => {
@@ -188,11 +255,17 @@ export function StudentAssignmentView({
           scoreEarned: result.scoreEarned,
           pointsPossible: result.pointsPossible,
           percentScore: result.percentScore,
+          timeSpentSeconds: elapsedRef.current,
         },
         existingSubmission,
         allAssignmentsCount,
         otherSubmissions
       );
+      try {
+        window.localStorage.removeItem(timerStorageKey);
+      } catch {
+        // ignore storage errors
+      }
       onSaved(saved);
       setMessage(
         submitFinal

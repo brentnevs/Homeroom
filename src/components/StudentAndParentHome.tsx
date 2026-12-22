@@ -147,10 +147,12 @@ export function StudentAndParentHome({
             const next = prev.filter((s) => s.id !== updated.id);
             return [...next, updated];
           });
-          const done = [
+          const merged = [
             ...submissions.filter((s) => s.id !== updated.id),
             updated,
-          ].filter((s) => s.status === 'submitted' || s.status === 'graded');
+          ];
+          const done = merged.filter((s) => s.status === 'submitted' || s.status === 'graded');
+          const totalTime = merged.reduce((sum, s) => sum + (s.timeSpentSeconds || 0), 0);
           const avg =
             done.length > 0
               ? Math.round(done.reduce((sum, s) => sum + (s.percentScore || 0), 0) / done.length)
@@ -160,6 +162,7 @@ export function StudentAndParentHome({
             completedCount: done.length,
             totalAssignments: assignments.length,
             averageScore: avg,
+            totalTimeSpentSeconds: totalTime,
           };
           setSelectedEnrollment(nextEnr);
           onEnrollmentUpdated(nextEnr);

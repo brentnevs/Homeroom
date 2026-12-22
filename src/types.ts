@@ -111,6 +111,7 @@ export interface Enrollment {
   totalAssignments: number;
   readingCompletedCount: number;
   averageScore: number;
+  totalTimeSpentSeconds?: number;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }
@@ -181,6 +182,7 @@ export interface Submission {
   pointsPossible: number;
   percentScore: number;
   teacherFeedback: string;
+  timeSpentSeconds?: number;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }

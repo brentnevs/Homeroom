@@ -197,6 +197,7 @@ service cloud.firestore {
         && d.totalAssignments is number && d.totalAssignments >= 0 && d.totalAssignments <= 500
         && d.readingCompletedCount is number && d.readingCompletedCount >= 0 && d.readingCompletedCount <= 500
         && d.averageScore is number && d.averageScore >= 0 && d.averageScore <= 100
+        && (!('totalTimeSpentSeconds' in d) || (d.totalTimeSpentSeconds is number && d.totalTimeSpentSeconds >= 0 && d.totalTimeSpentSeconds <= 360000))
         && d.createdAt is timestamp
         && d.updatedAt is timestamp;
     }
@@ -247,6 +248,7 @@ service cloud.firestore {
         && d.pointsPossible is number && d.pointsPossible >= 0 && d.pointsPossible <= 1000
         && d.percentScore is number && d.percentScore >= 0 && d.percentScore <= 100
         && d.teacherFeedback is string && d.teacherFeedback.size() <= 1500
+        && (!('timeSpentSeconds' in d) || (d.timeSpentSeconds is number && d.timeSpentSeconds >= 0 && d.timeSpentSeconds <= 86400))
         && d.createdAt is timestamp
         && d.updatedAt is timestamp;
     }
@@ -549,7 +551,7 @@ service cloud.firestore {
             'studentEmail', 'studentName', 'studentUid', 'status',
             'readingCompleted', 'answers', 'notes', 'photoIds',
             'scoreEarned', 'pointsPossible', 'percentScore', 'teacherFeedback',
-            'createdAt', 'updatedAt'
+            'timeSpentSeconds', 'createdAt', 'updatedAt'
           ])
           && isValidSubmission(incoming())
           && incoming().id == submissionId
@@ -601,7 +603,7 @@ service cloud.firestore {
               && incoming().diff(existing()).affectedKeys().hasOnly([
                 'status', 'studentUid', 'studentName', 'readingCompleted',
                 'answers', 'notes', 'photoIds', 'scoreEarned',
-                'percentScore', 'updatedAt'
+                'percentScore', 'timeSpentSeconds', 'updatedAt'
               ])
             )
           );
@@ -704,7 +706,7 @@ service cloud.firestore {
           'joinCode', 'studentEmail', 'studentName', 'studentUid', 'parentEmails',
           'status', 'joinMethod', 'joinCodeUsed', 'completedCount',
           'totalAssignments', 'readingCompletedCount', 'averageScore',
-          'createdAt', 'updatedAt'
+          'totalTimeSpentSeconds', 'createdAt', 'updatedAt'
         ])
         && isValidEnrollment(incoming())
         && incoming().id == enrollmentId
@@ -731,6 +733,7 @@ service cloud.firestore {
             && incoming().completedCount == 0
             && incoming().readingCompletedCount == 0
             && incoming().averageScore == 0
+            && (!('totalTimeSpentSeconds' in incoming()) || incoming().totalTimeSpentSeconds == 0)
             && existsAfter(memberDocPath(incoming().classId, emailKey(verifiedEmail())))
           )
         );
@@ -751,7 +754,8 @@ service cloud.firestore {
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'studentName', 'parentEmails', 'sharedTeacherEmails', 'className',
               'status', 'completedCount', 'totalAssignments',
-              'readingCompletedCount', 'averageScore', 'updatedAt'
+              'readingCompletedCount', 'averageScore', 'totalTimeSpentSeconds',
+              'updatedAt'
             ])
           )
           // Tier 2: Student claiming invite, adding parent email, or syncing own completion cache
@@ -760,7 +764,7 @@ service cloud.firestore {
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'studentUid', 'studentName', 'status', 'parentEmails',
               'completedCount', 'readingCompletedCount', 'averageScore',
-              'updatedAt'
+              'totalTimeSpentSeconds', 'updatedAt'
             ])
             && (incoming().studentUid == '' || incoming().studentUid == request.auth.uid)
           )
